@@ -49,7 +49,7 @@ export async function POST(peticion: Request) {
       await base.llegada(identidad.hash, entornoVao(), {});
       await base.desbloquear(identidad.hash);
     }
-    await guardarIdentidad(identidad);
+    await guardarIdentidad(identidad, peticion);
     return Response.json({ ok: true }, { headers: SIN_CACHE });
   } catch (error) {
     console.error("[vao] clave:", error instanceof Error ? error.message : error);

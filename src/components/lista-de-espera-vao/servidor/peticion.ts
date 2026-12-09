@@ -40,13 +40,28 @@ export async function leerIdentidad(): Promise<Identidad> {
   return { token, hash: hashToken(token), nueva: true };
 }
 
-/** Guarda la cookie de identidad. Solo viaja a /api/lista-de-espera-vao. */
-export async function guardarIdentidad(identidad: Identidad): Promise<void> {
+/** ¿La petición llegó por HTTPS? (directo o detrás del proxy de Vercel) */
+function esHttps(peticion: Request): boolean {
+  return (
+    peticion.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "https" ||
+    new URL(peticion.url).protocol === "https:"
+  );
+}
+
+/**
+ * Guarda la cookie de identidad. Solo viaja a /api/lista-de-espera-vao.
+ *
+ * `secure` depende del protocolo REAL de la petición, no del modo del
+ * servidor: en Vercel (HTTPS) va siempre marcada; probando desde el móvil
+ * contra la IP del ordenador (HTTP en la red local) no, porque Safari descarta
+ * las cookies Secure sin HTTPS y el registro fallaría.
+ */
+export async function guardarIdentidad(identidad: Identidad, peticion: Request): Promise<void> {
   if (!identidad.nueva) return;
   (await cookies()).set(COOKIE, identidad.token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: esHttps(peticion),
     path: "/api/lista-de-espera-vao",
     maxAge: UN_ANIO,
   });

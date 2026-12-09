@@ -46,7 +46,7 @@ export async function POST(peticion: Request) {
 
   try {
     const { desbloqueado } = await base.llegada(identidad.hash, entornoVao(), utm);
-    await guardarIdentidad(identidad);
+    await guardarIdentidad(identidad, peticion);
     return Response.json({ ok: true, desbloqueado }, { headers: SIN_CACHE });
   } catch (error) {
     /* Solo el motivo técnico; nunca datos del visitante. */
