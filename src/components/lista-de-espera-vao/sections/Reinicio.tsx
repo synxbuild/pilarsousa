@@ -135,7 +135,12 @@ export function Reinicio() {
 
       <BarraSistema modo="carga" arrancar={terminado} variante="grande" className="vao-reinicio__barra" />
 
-      <span className="vao-reinicio__bajar" aria-hidden />
+      {/* Indicación de bajar: aparece cuando la barra se detiene. Decorativa
+          para lectores de pantalla (el contenido sigue en el orden natural). */}
+      <div className="vao-reinicio__bajar" aria-hidden>
+        <span className="vao-reinicio__bajar-texto">{REINICIO.bajar}</span>
+        <span className="vao-reinicio__bajar-linea" />
+      </div>
     </section>
   );
 }

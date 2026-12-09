@@ -253,14 +253,35 @@ html:has(.vao-scope) {
   font-size: 0.62rem;
 }
 
+/* "SCROLL" + la línea que baja, al pie de la primera pantalla. Entra cuando la
+   barra ya se detuvo en el 87 % (~3,4 s), para no competir con la apertura. */
 .vao-reinicio__bajar {
   position: absolute;
   left: 50%;
-  bottom: max(1.6rem, env(safe-area-inset-bottom));
+  bottom: max(1.4rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  transform: translateX(-50%);
+  animation: vao-aparece-suave 1s var(--vao-curva) 3.2s both;
+  pointer-events: none;
+}
+.vao-reinicio__bajar-texto {
+  /* El espaciado se compensa a la izquierda para que el texto quede
+     centrado sobre la línea (letter-spacing añade aire solo a la derecha). */
+  padding-left: 0.42em;
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgb(243 238 223 / 0.85);
+}
+.vao-reinicio__bajar-linea {
   width: 1px;
-  height: 2.8rem;
+  height: 2.6rem;
   background: linear-gradient(transparent, rgb(214 178 94 / 0.75));
-  opacity: 0.65;
+  opacity: 0.7;
   animation: vao-baja 2.6s var(--vao-curva) 3.4s infinite both;
 }
 

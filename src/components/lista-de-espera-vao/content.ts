@@ -20,6 +20,8 @@ export const REINICIO = {
   consola: "Volver al Origen se está reiniciando…",
   /* APROBADO — easter egg del logo (13 toques) */
   accesoDenegado: "Acceso denegado. Vuelve el 13·03.",
+  /* APROBADO (pedido por Bruno) — indicación de bajar, al pie de la apertura */
+  bajar: "Scroll",
 };
 
 export const CUENTA_ATRAS = {
