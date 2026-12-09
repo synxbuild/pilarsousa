@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SierraTracking } from "@/components/sierra-tracking";
+import { TrackingGate } from "@/components/tracking-gate";
 import {
   Cinzel,
   Manrope,
@@ -225,6 +226,12 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full bg-background text-foreground"
       >
+        {/* TODO EL TRACKING va dentro de <TrackingGate>, que lo omite en las
+            rutas en desarrollo de src/lib/rutas-sin-tracking.ts (hoy, sólo
+            /lista-de-espera-vao). En las demás rutas no cambia nada. Por eso
+            hay dos: el noscript de GTM tiene que ir al principio del body y el
+            resto al final. */}
+        <TrackingGate>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
@@ -235,9 +242,11 @@ export default function RootLayout({
           ></iframe>
         </noscript>
         {/* End Google Tag Manager (noscript) */}
+        </TrackingGate>
 
         {children}
 
+        <TrackingGate>
         {/* Google Tag Manager */}
         <Script id="gtm" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://sgtm.pilarsousa.es/b9gbrcrbhb.js?"+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','11=CwxfNTc%2FT1IhJjMoVkU6QRRVUFxSVAYJXxgLHgIAEQgXGwNcBgE%3D');`}
@@ -288,6 +297,7 @@ fbq('track', 'PageView');`}
         <Analytics />
         {/* Visitas de todas las rutas para el panel de Sierra (sin cookies). */}
         <SierraTracking />
+        </TrackingGate>
       </body>
     </html>
   );
