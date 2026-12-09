@@ -86,7 +86,7 @@ export function Hilo({ alSoltarse }: Props) {
     teclado: false,
     inicio: { x: 0, y: 0 },
     escala: 1, // px por unidad de viewBox
-    paso: 48, // px por puntada
+    paso: 24, // px por puntada (se recalcula al empezar cada gesto)
     raf: 0,
     ultimo: 0,
     terminado: false,
@@ -207,8 +207,10 @@ export function Hilo({ alSoltarse }: Props) {
     if (el) {
       s.escala = el.clientWidth / ESCENA.ancho;
       /* El recorrido por puntada escala con el escenario: ni eterno en una
-         pantalla grande ni de un milímetro en un móvil pequeño. */
-      s.paso = Math.min(64, Math.max(36, el.clientHeight * 0.12));
+         pantalla grande ni de un milímetro en un móvil pequeño. Ajustado tras
+         probarlo en iPhone para que UN gesto corto del pulgar baste: ~24 px
+         por puntada en un móvil (~120 px las cinco), 34 px como mucho. */
+      s.paso = Math.min(34, Math.max(20, el.clientHeight * 0.065));
     }
     s.base = s.saltadas * s.paso;
     s.d = 0;
