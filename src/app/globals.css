@@ -3641,32 +3641,3 @@ body {
     transition: none;
   }
 }
-
-/* ══════════════════════════════════════════════════════════════════════════
-   LISTA DE ESPERA VAO — /lista-de-espera-vao (en desarrollo)
-
-   ⚠️ INFRAESTRUCTURA PROVISIONAL (PROMPT 1). Tokens NEUTROS a propósito: grises
-   sin identidad, para que la página técnica se vea y nada más. La paleta, las
-   fuentes y el resto de la identidad se definen en el PROMPT 2 sustituyendo
-   estos valores, no sumando otros al lado.
-
-   Todo cuelga de .vao-scope, como las demás landings (.vo-scope, .le-scope…):
-   ninguna regla de esta landing fuera de ese selector.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-.vao-scope {
-  /* Prefijo --vao- para no chocar con los tokens de @theme. */
-  --vao-bg: #fafafa;
-  --vao-surface: #ffffff;
-  --vao-fg: #171717;
-  --vao-muted: #525252;
-  --vao-border: #d4d4d4;
-
-  /* Layout: ancho de lectura y margen lateral fluido (16px en 360px, hasta 32). */
-  --vao-max: 40rem;
-  --vao-gutter: clamp(1rem, 4vw, 2rem);
-
-  background-color: var(--vao-bg);
-  color: var(--vao-fg);
-  min-height: 100dvh;
-}

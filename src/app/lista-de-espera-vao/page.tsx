@@ -1,33 +1,38 @@
-/*
-  Lista de espera VAO — PÁGINA TÉCNICA PROVISIONAL.
+import { CuentaAtras } from "@/components/lista-de-espera-vao/sections/CuentaAtras";
+import { Reinicio } from "@/components/lista-de-espera-vao/sections/Reinicio";
+import { Sobre } from "@/components/lista-de-espera-vao/sections/Sobre";
+import { EstadoVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
+import { Hud } from "@/components/lista-de-espera-vao/ui/Hud";
+import { InterruptorSonido } from "@/components/lista-de-espera-vao/ui/InterruptorSonido";
+import { LluviaVao } from "@/components/lista-de-espera-vao/ui/LluviaVao";
 
-  Sólo sirve para comprobar que la ruta compila, se renderiza, es responsive,
-  lleva noindex y no carga tracking. No es diseño ni copy: el PROMPT 2 la
-  sustituye entera por las secciones de la landing, que vivirán en
-  src/components/lista-de-espera-vao/sections/ (convención del proyecto).
+/*
+  Lista de espera VAO — un ritual en cinco momentos, en una sola página corta.
+
+    01 Reinicio     logo, consola y barra al 87 %          sections/Reinicio
+    02 Cuenta atrás 13 · 03 y el contador                  sections/CuentaAtras
+    03 El sobre     el hilo y la clave                     sections/Sobre
+    04 Invitación   la tarjeta con el formulario           ui/Invitacion
+    05 Confirmación 99 % y el número de invitación         ui/Invitacion + Hud
+
+  Un solo fondo continuo (la lluvia, fija) y una línea de sistema arriba que
+  acompaña todo el recorrido: no son cinco secciones sueltas sino una escena.
+  Scroll nativo: nada de secuestro ni de saltos forzados.
+
+  La página es estática; lo que depende del visitante (su llegada, la clave, el
+  registro) se pide a las rutas de /api/lista-de-espera-vao desde el navegador.
 */
 export default function ListaDeEsperaVaoPage() {
   return (
-    <main
-      className="mx-auto flex min-h-dvh flex-col justify-center gap-4 py-16"
-      style={{
-        maxWidth: "var(--vao-max)",
-        paddingInline: "var(--vao-gutter)",
-      }}
-    >
-      <p
-        className="text-xs font-medium uppercase tracking-widest"
-        style={{ color: "var(--vao-muted)" }}
-      >
-        Página técnica · no publicada
-      </p>
-      <h1 className="text-2xl font-semibold sm:text-3xl">
-        Lista de espera VAO
-      </h1>
-      <p style={{ color: "var(--vao-muted)" }}>
-        Landing en preparación. Esta página solo verifica la infraestructura de
-        la ruta y se sustituirá por el diseño definitivo.
-      </p>
-    </main>
+    <EstadoVao>
+      <LluviaVao />
+      <Hud />
+      <main className="vao-principal">
+        <Reinicio />
+        <CuentaAtras />
+        <Sobre />
+      </main>
+      <InterruptorSonido />
+    </EstadoVao>
   );
 }

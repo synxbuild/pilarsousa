@@ -1,0 +1,1479 @@
+/*
+  Lista de espera VAO — estilos de la landing.
+
+  Solo los carga esta ruta (los importa su layout), como neurometafisica-v1.
+  Todo cuelga de .vao-scope: ninguna regla puede tocar otra landing.
+
+  ── SISTEMA ──
+  Paleta del brief: fondo negro verdoso #06190F, verde de marca #0E3C26
+  (tarjetas), verde de lluvia #96E696, texto crema #F3EEDF y el dorado en
+  degradado #F8E3A6 → #D6B25E → #A8822F (números, hilo, lacre).
+  Tipografía: Cormorant Garamond para titulares y números editoriales
+  (cursiva dorada para el énfasis), Inter Tight para textos y campos, JetBrains
+  Mono en mayúsculas espaciadas para consola, contador y etiquetas.
+
+  ── MOVIMIENTO ──
+  Una sola curva (--vao-curva, la que ya usa el proyecto) y tres escalas:
+  ~0,25 s microinteracciones, ~0,9 s entradas, 1,2–1,8 s momentos. Cada pieza
+  entra a su manera: el logo se "enciende", la fecha sube tras una máscara, las
+  cifras se asientan desde un desenfoque, el sobre emerge de la sombra.
+  Con prefers-reduced-motion todo se resuelve al instante (bloque final), sin
+  quitar ningún paso del recorrido.
+*/
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+/* El lienzo de detrás de la página (rebote del scroll en iOS, zonas fuera del
+   contenido) también es el negro verdoso, no el fondo del sitio. Esta regla
+   solo existe mientras esta hoja está cargada: es decir, en esta ruta. */
+html:has(.vao-scope) {
+  background-color: #06190f;
+}
+
+.vao-scope {
+  --vao-fondo: #06190f;
+  --vao-verde: #0e3c26;
+  --vao-lluvia: #96e696;
+  --vao-crema: #f3eedf;
+  --vao-crema-suave: rgb(243 238 223 / 0.72);
+  --vao-crema-tenue: rgb(243 238 223 / 0.55);
+  --vao-oro-claro: #f8e3a6;
+  --vao-oro: #d6b25e;
+  --vao-oro-oscuro: #a8822f;
+  --vao-error: #edb3a4;
+  --vao-curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --vao-fuente-titulo: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --vao-fuente-texto: var(--font-inter-tight), system-ui, sans-serif;
+  --vao-fuente-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* react-phone-number-input lee estas variables. */
+  --PhoneInputCountrySelectArrow-color: var(--vao-oro);
+  --PhoneInputCountrySelectArrow-opacity: 0.9;
+  --PhoneInputCountryFlag-borderColor: transparent;
+  --PhoneInput-color--focus: var(--vao-oro-claro);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--vao-fondo);
+  color: var(--vao-crema);
+  font-family: var(--vao-fuente-texto);
+  /* Cifras ALINEADAS en toda la landing. Cormorant usa por defecto las de
+     estilo antiguo (el 3 baja de la línea, el 1 parece una I): "13 · 03" se
+     leía "I3 · O3" y "el 1 %" como "el I %". */
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vao-scope ::selection {
+  background: rgb(214 178 94 / 0.35);
+  color: #fff;
+}
+
+/* Calma en el centro: un velo que apaga aún más la lluvia donde se lee, y una
+   viñeta que oscurece las esquinas. Fijo, entre la lluvia y el contenido. */
+.vao-scope::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 56% at 50% 46%, rgb(6 25 15 / 0.82) 0%, rgb(6 25 15 / 0.45) 55%, transparent 100%),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.5) 100%);
+}
+
+.vao-lluvia {
+  z-index: 0;
+}
+
+.vao-principal {
+  position: relative;
+  z-index: 2;
+}
+
+.vao-momento {
+  position: relative;
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+}
+
+.vao-mono {
+  font-family: var(--vao-fuente-mono);
+  text-transform: uppercase;
+}
+
+/* Dorado metálico sobre texto: núcleo claro que se desplaza despacio (el
+   mecanismo de GoldText de bootcamp-v2, con los tres dorados del brief). */
+.vao-oro-texto {
+  background-image: linear-gradient(
+    105deg,
+    #a8822f 0%,
+    #d6b25e 18%,
+    #f8e3a6 38%,
+    #fff6da 46%,
+    #f8e3a6 54%,
+    #d6b25e 74%,
+    #a8822f 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: vao-oro-deriva 9s ease-in-out infinite alternate;
+}
+
+/* ── 01 · Reinicio ────────────────────────────────────────────────────────── */
+
+.vao-reinicio {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.4rem, 4svh, 2.4rem);
+  padding-block: max(4.5rem, 9svh) max(5.5rem, 12svh);
+  text-align: center;
+}
+
+.vao-logo {
+  display: block;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: default;
+  animation: vao-logo-entra 1.9s var(--vao-curva) both;
+  touch-action: manipulation;
+}
+.vao-logo:focus-visible {
+  outline: 1px dashed rgb(248 227 166 / 0.55);
+  outline-offset: 6px;
+}
+.vao-logo__img {
+  display: block;
+  width: clamp(13.5rem, 66vw, 30rem);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgb(150 230 150 / 0.14));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.vao-logo__img[data-latido="true"] {
+  animation: vao-latido 0.34s ease-out;
+}
+
+.vao-consola {
+  min-height: 3.3em;
+  max-width: min(92vw, 34rem);
+  font-family: var(--vao-fuente-mono);
+  font-size: clamp(0.76rem, 3.1vw, 0.92rem);
+  letter-spacing: 0.06em;
+  color: rgb(150 230 150 / 0.92);
+}
+.vao-consola__linea {
+  margin: 0;
+  line-height: 1.6;
+}
+.vao-consola__prompt {
+  color: var(--vao-oro);
+}
+.vao-consola__cabeza {
+  color: var(--vao-oro-claro);
+  opacity: 0.85;
+}
+.vao-consola__cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.18em;
+  vertical-align: -0.17em;
+  background: currentColor;
+  opacity: 0.9;
+}
+.vao-consola__cursor[data-quieto="true"] {
+  animation: vao-cursor 1.05s steps(1) infinite;
+}
+.vao-consola__eco {
+  min-height: 1.6em;
+}
+.vao-consola__linea--denegado {
+  color: var(--vao-oro-claro);
+  animation: vao-glitch 0.6s steps(2) 2;
+}
+
+.vao-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.vao-barra--grande {
+  width: min(23rem, 80vw);
+  animation: vao-aparece-suave 0.8s var(--vao-curva) 1.2s both;
+}
+.vao-barra--hud {
+  width: min(15rem, 54vw);
+  gap: 0.65rem;
+}
+.vao-barra__pista {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(243 238 223 / 0.12);
+}
+.vao-barra--hud .vao-barra__pista {
+  height: 1px;
+}
+.vao-barra__relleno {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #a8822f, #d6b25e 62%, #f8e3a6);
+  box-shadow: 0 0 10px rgb(248 227 166 / 0.5);
+}
+.vao-barra[data-detenida="true"] .vao-barra__relleno {
+  animation: vao-pulso-barra 2.6s ease-in-out infinite;
+}
+.vao-barra__cifra {
+  min-width: 4.2ch;
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  text-align: right;
+  color: var(--vao-oro-claro);
+}
+.vao-barra--hud .vao-barra__cifra {
+  font-size: 0.62rem;
+}
+
+.vao-reinicio__bajar {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.6rem, env(safe-area-inset-bottom));
+  width: 1px;
+  height: 2.8rem;
+  background: linear-gradient(transparent, rgb(214 178 94 / 0.75));
+  opacity: 0.65;
+  animation: vao-baja 2.6s var(--vao-curva) 3.4s infinite both;
+}
+
+/* Línea fija de arriba */
+.vao-hud {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 2.4rem;
+  /* Banda casi opaca alrededor de la línea y fundido debajo: el texto que
+     pasa por detrás desaparece en vez de quedar "tachado" por la barra. */
+  background: linear-gradient(
+    to bottom,
+    rgb(6 25 15 / 0.97) 0%,
+    rgb(6 25 15 / 0.92) 45%,
+    rgb(6 25 15 / 0) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-110%);
+  transition:
+    opacity 0.6s var(--vao-curva),
+    transform 0.6s var(--vao-curva);
+}
+.vao-hud[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Interruptor de sonido */
+.vao-sonido {
+  position: fixed;
+  right: max(0.9rem, env(safe-area-inset-right));
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(243 238 223 / 0.14);
+  border-radius: 999px;
+  background: rgb(6 25 15 / 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgb(243 238 223 / 0.66);
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.vao-sonido:hover {
+  color: var(--vao-crema);
+  border-color: rgb(214 178 94 / 0.45);
+}
+.vao-sonido[aria-pressed="true"] {
+  color: var(--vao-oro-claro);
+  border-color: rgb(214 178 94 / 0.5);
+}
+.vao-sonido:focus-visible {
+  outline: 2px solid var(--vao-oro-claro);
+  outline-offset: 3px;
+}
+.vao-sonido__ondas {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+.vao-sonido__ondas i {
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.vao-sonido__ondas[data-activo="true"] i {
+  animation: vao-ondas 0.9s ease-in-out infinite;
+}
+.vao-sonido__ondas[data-activo="true"] i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.vao-sonido__ondas[data-activo="true"] i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ── 02 · Cuenta atrás ────────────────────────────────────────────────────── */
+
+.vao-cuenta {
+  padding-block: clamp(3.5rem, 11svh, 7.5rem);
+  text-align: center;
+}
+
+.vao-fecha {
+  margin: 0;
+  font-family: var(--vao-fuente-titulo);
+  font-weight: 500;
+  font-size: clamp(5.2rem, 31vw, 13.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
+.vao-fecha__mascara {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.06em 0.1em 0.12em;
+  filter: drop-shadow(0 0 42px rgb(214 178 94 / 0.2));
+}
+.vao-fecha__texto {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 1.4s var(--vao-curva);
+}
+.vao-cuenta[data-visto="true"] .vao-fecha__texto {
+  transform: none;
+}
+.vao-fecha__punto {
+  display: inline-block;
+  margin: 0 0.1em;
+  font-size: 0.5em;
+  vertical-align: 0.38em;
+}
+
+.vao-contador {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 2.6vw, 1.6rem);
+  max-width: 34rem;
+  margin: clamp(1.8rem, 5.5vw, 2.8rem) auto 0;
+}
+.vao-contador__celda {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgb(214 178 94 / 0.28);
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--vao-curva),
+    transform 0.9s var(--vao-curva),
+    filter 0.9s var(--vao-curva);
+  transition-delay: calc(0.55s + var(--i) * 0.09s);
+}
+.vao-cuenta[data-visto="true"] .vao-contador__celda {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.vao-contador__valor {
+  display: flex;
+  font-family: var(--vao-fuente-mono);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 8.6vw, 3.3rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.vao-contador__digito {
+  display: inline-block;
+  background: linear-gradient(180deg, #f8e3a6 12%, #d6b25e 55%, #a8822f 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: vao-digito 0.45s var(--vao-curva);
+}
+.vao-contador__etiqueta {
+  font-family: var(--vao-fuente-mono);
+  font-size: clamp(0.52rem, 1.9vw, 0.64rem);
+  letter-spacing: clamp(0.12em, 0.8vw, 0.3em);
+  text-transform: uppercase;
+  color: var(--vao-crema-tenue);
+}
+.vao-cuenta__frase {
+  margin: clamp(2.2rem, 6.5vw, 3.4rem) auto 0;
+  max-width: 22ch;
+  font-family: var(--vao-fuente-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.45rem, 5.8vw, 2.35rem);
+  line-height: 1.2;
+  color: var(--vao-crema);
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    opacity 1.2s var(--vao-curva) 1.1s,
+    filter 1.2s var(--vao-curva) 1.1s;
+}
+.vao-cuenta[data-visto="true"] .vao-cuenta__frase {
+  opacity: 1;
+  filter: none;
+}
+
+/* ── 03 · El sobre ────────────────────────────────────────────────────────── */
+
+.vao-sobre-seccion {
+  padding-block: clamp(3rem, 9svh, 6rem) clamp(6.5rem, 15svh, 9rem);
+}
+
+.vao-sobre-seccion__texto {
+  margin: 0 auto clamp(2rem, 6svh, 3rem);
+  max-width: 23ch;
+  font-family: var(--vao-fuente-titulo);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 5.6vw, 2.3rem);
+  line-height: 1.24;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(8px);
+  transition:
+    opacity 1.1s var(--vao-curva),
+    transform 1.1s var(--vao-curva),
+    filter 1.1s var(--vao-curva);
+}
+.vao-sobre-seccion__texto em {
+  display: block;
+  margin-top: 0.15em;
+  font-style: italic;
+}
+.vao-sobre-seccion[data-visto="true"] .vao-sobre-seccion__texto {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+/* Mientras se abre el sobre, el texto se apaga: la solapa y la tarjeta suben
+   por encima de él y toda la atención va a la apertura. */
+.vao-sobre-seccion[data-fase="abriendo"] .vao-sobre-seccion__texto {
+  opacity: 0.1;
+  filter: blur(3px);
+  transition-duration: 0.6s;
+}
+
+/* El escenario: sobre (arriba, 400×280) + zona del cabo (abajo). El ancho se
+   limita también por la ALTURA de la pantalla, para que en móvil apaisado el
+   sobre y el tirador quepan a la vez. */
+.vao-escena {
+  --tension: 0;
+  --brillo: 0;
+  --destello: 0;
+  position: relative;
+  /* Crece con la pantalla hasta 40rem en monitores grandes, sin que el sobre
+     y el tirador dejen de caber a la vez en alto. */
+  width: min(88vw, clamp(30rem, 25vw, 40rem), calc((100svh - 7rem) * 0.909));
+  min-width: min(15rem, 88vw);
+  aspect-ratio: 400 / 440;
+  margin-inline: auto;
+  container-type: inline-size;
+  opacity: 0;
+  transform: translateY(34px) scale(0.97);
+  filter: brightness(0.25);
+  transition:
+    opacity 1.5s var(--vao-curva) 0.25s,
+    transform 1.5s var(--vao-curva) 0.25s,
+    filter 1.8s var(--vao-curva) 0.25s;
+}
+.vao-sobre-seccion[data-visto="true"] .vao-escena {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Luz dorada de debajo: crece con el hilo, se intensifica pasada la mitad y
+   estalla al romperse el lacre. */
+.vao-escena__luz {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 0;
+  width: 125%;
+  aspect-ratio: 1.45;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgb(248 227 166 / 0.55),
+    rgb(214 178 94 / 0.18) 45%,
+    transparent 72%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+  opacity: calc(
+    0.1 + var(--brillo) * 0.45 + clamp(0, (var(--brillo) - 0.5) * 10, 1) * 0.18 + var(--destello) * 0.7
+  );
+  transition: opacity 0.35s var(--vao-curva);
+}
+
+.vao-sobre {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 63.636%; /* 280 / 440 */
+  perspective: 1400px;
+}
+.vao-sobre__capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vao-sobre__trasera {
+  z-index: 1;
+  filter: drop-shadow(0 24px 34px rgb(0 0 0 / 0.6));
+}
+.vao-sobre__bolsillo {
+  z-index: 3;
+}
+
+.vao-sobre__solapa {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 67.857%; /* 190 / 280 */
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.vao-solapa__cara {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.42));
+}
+.vao-solapa__cara--dentro {
+  transform: rotateY(180deg);
+  filter: none;
+}
+
+/* La tarjeta, dentro del sobre (entre la trasera y el bolsillo). */
+.vao-tarjeta-sobre {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 5%;
+  z-index: 2;
+  height: 82%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6cqw;
+  padding-top: 6.5cqw;
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgb(248 227 166 / 0.1), transparent 55%),
+    linear-gradient(170deg, #134a31 0%, #0e3c26 45%, #0a2c1c 100%);
+  box-shadow:
+    0 0 0 1px rgb(214 178 94 / 0.45),
+    0 -10px 30px rgb(0 0 0 / 0.35);
+}
+.vao-tarjeta-sobre__sello {
+  font-size: 2.3cqw;
+  letter-spacing: 0.5em;
+  color: var(--vao-oro);
+}
+.vao-tarjeta-sobre__titulo {
+  font-family: var(--vao-fuente-titulo);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 5.6cqw;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* El lacre */
+.vao-lacre {
+  position: absolute;
+  z-index: 6;
+  width: 19%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) translateY(calc(var(--tension) * 5%));
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55))
+    drop-shadow(0 0 calc(2px + var(--brillo) * 14px) rgb(248 227 166 / 0.38));
+  pointer-events: none;
+}
+.vao-lacre__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vao-lacre__grieta path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+}
+.vao-escena[data-fase="clave"] .vao-lacre__grieta path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s var(--vao-curva) 0.3s;
+}
+.vao-escena[data-fase="clave"] .vao-lacre {
+  animation: vao-respira 3.2s ease-in-out infinite;
+}
+.vao-escena[data-fase="abriendo"] .vao-lacre__grieta {
+  opacity: 0;
+}
+.vao-lacre__polvo {
+  position: absolute;
+  inset: 0;
+}
+.vao-lacre__polvo i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 50%;
+  background: #f8e3a6;
+  box-shadow: 0 0 6px #f8e3a6;
+  opacity: 0;
+}
+
+/* El hilo */
+.vao-hilo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.vao-hilo__trazo,
+.vao-hilo__sombra {
+  fill: none;
+  stroke-linecap: round;
+}
+.vao-hilo__trazo {
+  stroke: url(#vh-oro);
+  stroke-width: calc(2.1px + var(--tension) * 0.5px);
+  filter: drop-shadow(0 0 calc(1px + var(--tension) * 5px) rgb(248 227 166 / 0.55));
+}
+.vao-hilo__sombra {
+  stroke: rgb(0 0 0 / 0.42);
+  stroke-width: 3.4px;
+  transform: translateY(1.4px);
+}
+.vao-hilo__vueltas path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s var(--vao-curva);
+}
+.vao-hilo[data-suelto="true"] .vao-hilo__vueltas path {
+  stroke-dashoffset: -1;
+}
+.vao-hilo__cabo {
+  transition:
+    transform 0.95s cubic-bezier(0.55, 0, 0.85, 0.35),
+    opacity 0.95s ease;
+}
+.vao-hilo[data-suelto="true"] .vao-hilo__cabo {
+  transform: translateY(70px);
+  opacity: 0;
+}
+.vao-hilo__tirador line {
+  stroke: #d6b25e;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.vao-puntada__x line {
+  stroke: #f8e3a6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.vao-puntada__x {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--vao-curva);
+}
+.vao-puntada__destello,
+.vao-puntada__chispas {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vao-puntada__chispas line {
+  stroke: #fff4d2;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.vao-puntada[data-saltada="true"] .vao-puntada__x {
+  opacity: 0;
+}
+.vao-puntada[data-saltada="true"] .vao-puntada__destello {
+  animation: vao-destello 0.8s ease-out;
+}
+.vao-puntada[data-saltada="true"] .vao-puntada__chispas {
+  animation: vao-chispas 0.6s ease-out;
+}
+
+/* El tirador: botón grande e invisible sobre la cuenta del hilo. Es lo único
+   de la página con touch-action: none. */
+.vao-hilo__agarre {
+  position: absolute;
+  z-index: 7;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.vao-hilo__agarre[data-agarrado="true"] {
+  cursor: grabbing;
+}
+.vao-hilo__agarre::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1px solid rgb(248 227 166 / 0.6);
+  animation: vao-guia 2.4s ease-out 2.2s infinite;
+  pointer-events: none;
+}
+.vao-hilo__agarre[data-agarrado="true"]::after {
+  animation: none;
+  opacity: 0;
+}
+.vao-hilo__agarre:focus-visible {
+  outline: none;
+}
+.vao-hilo__agarre:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--vao-fondo),
+    0 0 0 4px var(--vao-oro-claro);
+}
+.vao-hilo__indicacion {
+  position: absolute;
+  z-index: 7;
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--vao-crema-suave);
+  pointer-events: none;
+  transition: opacity 0.6s var(--vao-curva);
+}
+.vao-hilo__indicacion[data-oculta="true"] {
+  opacity: 0;
+}
+
+/* La clave, donde colgaba el cabo */
+.vao-clave {
+  position: absolute;
+  left: 50%;
+  top: 66.5%;
+  z-index: 8;
+  width: min(100%, 22rem);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: vao-clave-entra 1s var(--vao-curva) both;
+}
+.vao-clave__filtro {
+  margin: 0 auto 1rem;
+  max-width: 26ch;
+  font-family: var(--vao-fuente-titulo);
+  font-style: italic;
+  font-size: clamp(1rem, 3.9vw, 1.15rem);
+  line-height: 1.35;
+  color: var(--vao-crema-suave);
+}
+.vao-clave__form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid rgb(214 178 94 / 0.45);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.vao-clave__form:focus-within {
+  border-bottom-color: var(--vao-oro-claro);
+  box-shadow: 0 1px 0 0 var(--vao-oro-claro);
+}
+.vao-clave__form[data-temblor="0"] {
+  animation: vao-temblor-a 0.45s ease;
+}
+.vao-clave__form[data-temblor="1"] {
+  animation: vao-temblor-b 0.45s ease;
+}
+.vao-clave__etiqueta {
+  white-space: nowrap;
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgb(150 230 150 / 0.9);
+}
+.vao-clave__campo {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  caret-color: var(--vao-oro);
+  color: var(--vao-oro-claro);
+  font-family: var(--vao-fuente-mono);
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+}
+.vao-clave__boton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border: 1px solid rgb(214 178 94 / 0.4);
+  border-radius: 999px;
+  background: rgb(214 178 94 / 0.06);
+  color: var(--vao-oro-claro);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+.vao-clave__boton:hover {
+  background: rgb(214 178 94 / 0.16);
+}
+.vao-clave__boton:focus-visible {
+  outline: 2px solid var(--vao-oro-claro);
+  outline-offset: 2px;
+}
+.vao-clave__eco {
+  min-height: 1.4em;
+  margin: 0.75rem 0 0;
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: #e9c977;
+}
+
+/* ── 04 · La invitación ──────────────────────────────────────────────────── */
+
+.vao-invitacion {
+  position: relative;
+  width: min(100%, 33rem);
+  margin: 0 auto;
+  padding: clamp(1.9rem, 6.5vw, 3rem) clamp(1.25rem, 6vw, 2.75rem) clamp(1.6rem, 5vw, 2.5rem);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgb(248 227 166 / 0.09), transparent 55%),
+    linear-gradient(170deg, #134a31 0%, #0e3c26 40%, #0a2c1c 100%);
+  box-shadow:
+    0 40px 90px -20px rgb(0 0 0 / 0.75),
+    0 0 0 1px rgb(214 178 94 / 0.42),
+    inset 0 0 0 1px rgb(248 227 166 / 0.05);
+  scroll-margin-top: 4rem;
+}
+.vao-invitacion[data-registrado="true"] {
+  animation: vao-tarjeta-brilla 2.2s var(--vao-curva);
+}
+.vao-invitacion__filete {
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid rgb(214 178 94 / 0.18);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.vao-invitacion__contenido {
+  position: relative;
+}
+.vao-invitacion__sello {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.2rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.55em;
+  color: var(--vao-oro);
+}
+.vao-invitacion__sello::before,
+.vao-invitacion__sello::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(214 178 94 / 0.55));
+}
+.vao-invitacion__sello::after {
+  background: linear-gradient(90deg, rgb(214 178 94 / 0.55), transparent);
+}
+.vao-invitacion__titulo {
+  margin: 0;
+  font-family: var(--vao-fuente-titulo);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2rem, 8.4vw, 2.9rem);
+  line-height: 1.08;
+  text-align: center;
+  outline: none;
+}
+.vao-invitacion__titulo span {
+  display: block;
+}
+.vao-invitacion__texto {
+  margin: 0.95rem auto clamp(1.6rem, 5vw, 2.2rem);
+  max-width: 27ch;
+  font-weight: 300;
+  font-size: clamp(1rem, 3.9vw, 1.12rem);
+  line-height: 1.55;
+  text-align: center;
+  color: var(--vao-crema-suave);
+}
+
+.vao-pliegue {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.85s var(--vao-curva);
+}
+.vao-pliegue[data-abierto="true"] {
+  grid-template-rows: 1fr;
+}
+.vao-pliegue__dentro {
+  min-height: 0;
+  overflow: hidden;
+  /* Aire para que el anillo de foco de los campos no quede recortado. */
+  margin: -4px;
+  padding: 4px;
+  opacity: 1;
+  transition: opacity 0.5s var(--vao-curva);
+}
+.vao-pliegue[data-abierto="false"] .vao-pliegue__dentro {
+  opacity: 0;
+}
+
+.vao-formulario {
+  display: grid;
+  gap: 1.35rem;
+}
+.vao-campo {
+  display: grid;
+  gap: 0.45rem;
+}
+.vao-campo__etiqueta {
+  font-family: var(--vao-fuente-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgb(243 238 223 / 0.7);
+}
+.vao-campo__control {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.8rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid rgb(214 178 94 / 0.34);
+  border-radius: 6px 6px 0 0;
+  outline: none;
+  background: rgb(4 18 11 / 0.38);
+  caret-color: var(--vao-oro);
+  color: var(--vao-crema);
+  font-family: var(--vao-fuente-texto);
+  font-size: 1rem; /* 16 px: iOS no hace zoom al enfocar */
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.vao-campo__control:focus {
+  border-bottom-color: var(--vao-oro-claro);
+  background: rgb(4 18 11 / 0.6);
+  box-shadow: 0 1px 0 0 var(--vao-oro-claro);
+}
+.vao-campo__control:focus-visible {
+  outline: 1px solid rgb(248 227 166 / 0.35);
+  outline-offset: 2px;
+}
+.vao-campo__control[aria-invalid="true"] {
+  border-bottom-color: var(--vao-error);
+}
+.vao-campo__control--area {
+  min-height: 5.5rem;
+  max-height: 12rem;
+  resize: vertical;
+  line-height: 1.5;
+  field-sizing: content;
+}
+.vao-campo__error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--vao-error);
+}
+
+/* Teléfono con prefijo (react-phone-number-input) */
+.vao-telefono.PhoneInput {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.vao-telefono .PhoneInputCountry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid rgb(214 178 94 / 0.34);
+  border-radius: 6px 6px 0 0;
+  background: rgb(4 18 11 / 0.38);
+  transition: border-color 0.25s;
+}
+.vao-telefono .PhoneInputCountry:focus-within {
+  border-bottom-color: var(--vao-oro-claro);
+  outline: 1px solid rgb(248 227 166 / 0.35);
+  outline-offset: 2px;
+}
+.vao-telefono .PhoneInputCountryIcon {
+  width: 1.45em;
+  height: 1em;
+  box-shadow: none;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.vao-telefono .PhoneInputCountrySelect {
+  font-size: 1rem;
+}
+.vao-telefono__numero {
+  flex: 1;
+  min-width: 0;
+}
+
+.vao-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.vao-aceptar {
+  position: relative;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.35rem;
+  padding: 0 1.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #a8822f 0%, #d6b25e 25%, #f8e3a6 50%, #d6b25e 75%, #a8822f 100%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  box-shadow:
+    0 12px 32px -12px rgb(214 178 94 / 0.6),
+    inset 0 1px 0 rgb(255 250 230 / 0.6);
+  color: #0a2618;
+  font-family: var(--vao-fuente-texto);
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-position 1.2s var(--vao-curva),
+    box-shadow 0.35s,
+    transform 0.2s var(--vao-curva);
+}
+.vao-aceptar:hover {
+  background-position: 0 0;
+  box-shadow:
+    0 16px 40px -12px rgb(214 178 94 / 0.8),
+    inset 0 1px 0 rgb(255 250 230 / 0.7);
+}
+.vao-aceptar:active {
+  transform: scale(0.985);
+}
+.vao-aceptar:focus-visible {
+  outline: 2px solid var(--vao-oro-claro);
+  outline-offset: 3px;
+}
+.vao-aceptar:disabled {
+  cursor: progress;
+}
+.vao-aceptar__texto {
+  transition: opacity 0.25s;
+}
+.vao-aceptar__carga {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.vao-aceptar__carga i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0a2618;
+  animation: vao-puntos 1s ease-in-out infinite;
+}
+.vao-aceptar__carga i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.vao-aceptar__carga i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.vao-aceptar[data-enviando="true"] .vao-aceptar__texto {
+  opacity: 0;
+}
+.vao-aceptar[data-enviando="true"] .vao-aceptar__carga {
+  opacity: 1;
+}
+.vao-formulario__aviso {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.88rem;
+  text-align: center;
+  color: var(--vao-error);
+}
+
+/* ── 05 · Confirmación ───────────────────────────────────────────────────── */
+
+.vao-confirmacion {
+  padding-top: 0.35rem;
+  text-align: center;
+}
+.vao-confirmacion__texto {
+  margin: 0 auto;
+  max-width: 24ch;
+  font-family: var(--vao-fuente-titulo);
+  font-size: clamp(1.4rem, 5.4vw, 1.9rem);
+  line-height: 1.3;
+  color: var(--vao-crema);
+  outline: none;
+}
+.vao-confirmacion__dentro {
+  display: block;
+  font-style: italic;
+  color: var(--vao-oro-claro);
+}
+.vao-confirmacion__codigo {
+  display: inline-block;
+  margin: 1.7rem 0 0.4rem;
+  padding: 0.95rem 1.3rem;
+  border-block: 1px solid rgb(214 178 94 / 0.45);
+  font-family: var(--vao-fuente-mono);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 8.6vw, 2.6rem);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 18px rgb(214 178 94 / 0.3));
+}
+
+/* ── Animaciones ──────────────────────────────────────────────────────────── */
+
+@keyframes vao-oro-deriva {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+/* El logo NO arranca invisible: Chrome no cuenta un elemento con opacidad 0
+   como candidato a LCP, y si el logo (lo más grande de la primera pantalla)
+   empezara en 0 la métrica caería sobre cualquier otra cosa mucho más tarde.
+   El "encendido" es desenfoque + sobreexposición, que se lee igual. */
+@keyframes vao-logo-entra {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.05);
+    filter: blur(16px) brightness(2.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes vao-latido {
+  35% {
+    filter: brightness(1.7) drop-shadow(0 0 14px rgb(248 227 166 / 0.55));
+  }
+}
+@keyframes vao-cursor {
+  0%,
+  49% {
+    opacity: 0.9;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vao-glitch {
+  0% {
+    text-shadow:
+      -2px 0 rgb(150 230 150 / 0.7),
+      2px 0 rgb(237 179 164 / 0.6);
+    transform: translateX(-1px);
+  }
+  100% {
+    text-shadow: none;
+    transform: none;
+  }
+}
+@keyframes vao-aparece-suave {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes vao-pulso-barra {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px rgb(248 227 166 / 0.4);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 16px rgb(248 227 166 / 0.85);
+  }
+}
+@keyframes vao-baja {
+  0% {
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: 50% 0;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: 50% 100%;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes vao-ondas {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 10px;
+  }
+}
+@keyframes vao-digito {
+  from {
+    opacity: 0;
+    transform: translateY(-38%);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes vao-destello {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes vao-chispas {
+  0% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes vao-guia {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes vao-respira {
+  0%,
+  100% {
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55)) drop-shadow(0 0 6px rgb(248 227 166 / 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55)) drop-shadow(0 0 16px rgb(248 227 166 / 0.6));
+  }
+}
+@keyframes vao-clave-entra {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+    filter: none;
+  }
+}
+@keyframes vao-temblor-a {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes vao-temblor-b {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes vao-puntos {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes vao-tarjeta-brilla {
+  0% {
+    box-shadow:
+      0 40px 90px -20px rgb(0 0 0 / 0.75),
+      0 0 0 1px rgb(214 178 94 / 0.42);
+  }
+  30% {
+    box-shadow:
+      0 40px 90px -20px rgb(0 0 0 / 0.75),
+      0 0 0 1px rgb(248 227 166 / 0.9),
+      0 0 60px rgb(214 178 94 / 0.35);
+  }
+  100% {
+    box-shadow:
+      0 40px 90px -20px rgb(0 0 0 / 0.75),
+      0 0 0 1px rgb(214 178 94 / 0.42);
+  }
+}
+
+/* ── Movimiento reducido ──────────────────────────────────────────────────── */
+/* Todo llega a su estado final al instante. El recorrido es el mismo: el hilo,
+   la clave, la apertura y la confirmación siguen ahí, sin desplazamientos. */
+@media (prefers-reduced-motion: reduce) {
+  .vao-scope *,
+  .vao-scope *::before,
+  .vao-scope *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}

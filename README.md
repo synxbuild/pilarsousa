@@ -15,11 +15,14 @@ Vercel project, one deploy**. Next.js 16 (App Router, Turbopack) + Tailwind v4.
 | `/game/home`, `/game/form` | Game — pantallas internas            | `src/app/game/`                           |
 | `/volver-al-origen`        | **Lista de espera 3.ª ed. (en producción)** | `src/app/volver-al-origen/`        |
 | `/lista-de-espera`         | **Lista de espera — rediseño (borrador)**   | `src/app/lista-de-espera/`         |
-| `/lista-de-espera-vao`     | **Lista de espera VAO — en desarrollo** (rama `lista-de-espera-vao`, noindex, sin tracking) | `src/app/lista-de-espera-vao/` |
+| `/lista-de-espera-vao`     | **Lista de espera VAO (13·03) — sin publicar** (rama `lista-de-espera-vao`, noindex, sin tracking) | `src/app/lista-de-espera-vao/` + `src/components/lista-de-espera-vao/` |
 
 `/lista-de-espera-vao` es una landing **nueva y separada** de las dos anteriores
-(no comparte componentes con ninguna). Estado, reglas y pasos de lanzamiento en
-[`docs/HANDOFF.md`](docs/HANDOFF.md).
+(no comparte componentes con ninguna): el ritual del hilo, la clave y la
+invitación, con registro en tablas propias de Supabase (`vao_waitlist_*`) y
+número de invitación por orden de llegada. Usa sus propias rutas de API
+(`/api/lista-de-espera-vao/*`), no `/api/register`. Estado, decisiones y pasos
+de lanzamiento en [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 `/ventas` no es una landing: es un `permanentRedirect` a `/`, que quedó de
 cuando la de venta vivía en esa ruta.

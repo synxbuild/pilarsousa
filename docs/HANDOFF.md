@@ -7,171 +7,200 @@ se borran las anteriores.
 
 ## Lista de espera VAO
 
-> **Estado: infraestructura lista en local (PROMPT 1). Diseño pendiente (PROMPT 2).**
-> Página técnica provisional, `noindex`, sin tracking y sin envío de formularios.
+> **Estado: landing implementada y probada en local (PROMPT 2).** Sin publicar:
+> rama `lista-de-espera-vao`, `noindex`, sin tracking, y llegadas/registros al
+> contador de **prueba** de Supabase (`ENVIO_REAL_ACTIVO = false`).
 
 ### Datos del proyecto
 
 | Campo | Valor |
 | --- | --- |
-| Cliente | Pilar Sousa |
-| Landing | Lista de espera VAO (VAO = Volver al Origen) |
-| Slug técnico | `lista-de-espera-vao` |
+| Cliente / marca | Pilar Sousa · Volver al Origen |
+| Landing | Lista de espera VAO — un ritual en cinco momentos |
 | Ruta interna | `/lista-de-espera-vao` |
-| URL pública final | **Pendiente.** El plan es servirla en la raíz de `lp.pilarsousa.es` (ver "Lanzamiento") |
-| Idioma / mercado | Español (`lang="es"`, `locale: es_ES`), como el resto del sitio. A confirmar en el PROMPT 2 |
-| Carpeta local | `D:\Landings - Copy\Pilar Sousa` |
-| Repositorio | `https://github.com/synxbuild/pilarsousa` |
-| Rama base | `master` (rama por defecto y Production Branch de Vercel) |
-| Rama de desarrollo | `lista-de-espera-vao` |
-| Vercel | **Bloqueado**: ver "Vercel" |
+| URL pública final | Pendiente. El plan es la raíz de `lp.pilarsousa.es` (ver "Lanzamiento") |
+| Brief | «Brief landing · Lista de espera VAO (13·03)» (Pilar, 4/12/2026) + PROMPT 2 |
+| Repositorio / ramas | `synxbuild/pilarsousa` · base `master` · trabajo en `lista-de-espera-vao` |
+| Vercel | Bloqueado: la cuenta `bruurog02-1817` no ve el proyecto `pilarsousa` |
 
-### Qué es y qué NO es
+### Decisiones confirmadas
 
-Es una landing **nueva y separada**. No es:
-
-- `/volver-al-origen`: la lista de espera **publicada**, a la que apunta hoy la
-  raíz de `lp.pilarsousa.es` (rewrite en `next.config.ts`);
-- `/lista-de-espera`: el **borrador** del rediseño de la 3.ª edición.
-
-No comparte componentes con ninguna de las dos, a propósito (misma regla que
-explica el README para las otras dos listas): un componente común filtraría los
-retoques de una a la otra.
-
-### Stack verificado
-
-| Pieza | Versión | Nota |
-| --- | --- | --- |
-| Next.js | 16.2.11 (App Router, Turbopack) | El starter de la agencia usa 16.3.8; ver "Riesgos" |
-| React / React DOM | 19.2.4 | |
-| TypeScript | ^5 (estricto) | |
-| Tailwind CSS | ^4 (`@tailwindcss/postcss`) | Un único `src/app/globals.css` con `@theme` y los ámbitos de cada landing |
-| Node / npm (local) | 24.18.0 / 11.16.0 | |
-
-El proyecto **no** sigue la estructura de `landing-starter` (no hay
-`npm run new:landing`, `check`, `smoke`, `src/lib/indexing.ts` ni CI). Se
-respetó la arquitectura existente del proyecto en lugar de importar la del
-starter. El starter no se tocó.
-
-### Archivos de la landing
-
-| Archivo | Rol |
+| Tema | Decisión |
 | --- | --- |
-| `src/app/lista-de-espera-vao/layout.tsx` | Metadata (`noindex, nofollow`, título provisional) y el `<div class="vao-scope">` |
-| `src/app/lista-de-espera-vao/page.tsx` | **Página técnica provisional.** El PROMPT 2 la sustituye entera |
-| `src/components/lista-de-espera-vao/config.ts` | `RUTA`, `GRACIAS_PATH`, `LEAD_SOURCE` y el interruptor `ENVIO_REAL_ACTIVO = false` |
-| `src/app/globals.css` (bloque final `.vao-scope`) | Tokens neutros provisionales `--vao-*` |
+| Logo | `public/diagnostico/contenido/logo/logo2.png` (marca "Origen" blanca, transparente) |
+| Clave | `13-03`; se aceptan `13·03`, `13 03`, `1303`, `13/03` (y `13.03`, `13–03`) |
+| Lacre | `XIII` |
+| Frase de filtro | Incluida, pequeña, entre el sobre y la invitación |
+| Email ya registrado desde otro navegador | No se crea nada ni se muestra número: «Ese email ya está en la lista.» |
+| Sonido | Incluido, apagado por defecto, para valorarlo |
+| Cuenta atrás | 13/03/**2027**. Hora **pendiente** (provisional 00:00 Madrid). Al llegar a cero: **pendiente** (se queda en 00) |
+| Privacidad / consentimiento | Fuera por ahora. **Bloquea el lanzamiento con registros reales** |
+| Canal de aviso, exalumnos, "Eres la persona n.º…" | Fuera (pendientes del brief). Solo se muestra `VAO · 0412` |
 
-Infraestructura compartida añadida (no es de la landing, pero existe por ella):
+### El recorrido
 
-| Archivo | Rol |
-| --- | --- |
-| `src/lib/rutas-sin-tracking.ts` | `RUTAS_SIN_TRACKING`: rutas donde el layout raíz no carga tracking. Hoy: `/lista-de-espera-vao` |
-| `src/components/tracking-gate.tsx` | `<TrackingGate>`: componente de cliente que omite sus hijos en esas rutas |
-| `src/app/layout.tsx` | GTM (script + noscript), Meta Pixel, Clarity, Vercel Analytics y `SierraTracking` envueltos en `<TrackingGate>`. **Sin otros cambios** |
-
-### Convenciones para el PROMPT 2
-
-Las del proyecto (no las del starter):
-
-- **Secciones** en `src/components/lista-de-espera-vao/sections/`, **piezas** en
-  `.../ui/`, **copy y datos** en `.../content.ts`. `page.tsx` solo compone
-  secciones. Mismo patrón que `src/components/lista-de-espera/`.
-- **Estilos** bajo `.vao-scope` en `globals.css`. Se sustituyen los tokens
-  `--vao-*` por la identidad real; ninguna regla fuera del ámbito.
-  Tailwind v4 solo genera clases escritas como strings estáticos (nunca
-  `bg-${x}`).
-- **Fuentes**: se declaran en `src/app/layout.tsx` (allí viven todas las de
-  `next/font`) con `preload: false` si solo las usa esta landing. Ya hay
-  disponibles: Cinzel, Trajan Pro, Manrope, Cormorant, Montserrat, DM Sans, Jost,
-  Zen Dots y otras.
-- **Imágenes** en `public/lista-de-espera-vao/`, importadas estáticamente.
-- **Favicon**: ningún layout de landing declara `icons` (reemplazaría los de la
-  raíz).
-- **Formulario**: replicar el patrón de
-  `src/components/lista-de-espera/ui/WaitlistForm.tsx` **en su propia carpeta**
-  (no importarlo), con `LEAD_SOURCE` y `GRACIAS_PATH` desde `config.ts`, y
-  mientras `ENVIO_REAL_ACTIVO` sea `false`, **simular** el envío sin llamar a
-  `/api/register` (que reenvía a GoHighLevel y crea leads reales).
-- **Gracias**: `src/app/lista-de-espera-vao/gracias/page.tsx`, con `noindex`
-  siempre. Hoy no existe (404).
-
-### Comandos
-
-```bash
-npm ci               # dependencias desde el lockfile
-npm run dev          # http://localhost:3000/lista-de-espera-vao
-npm run lint         # = eslint (ver "Validaciones": el proyecto ya trae errores)
-npx tsc --noEmit     # no hay script "typecheck"; necesita next-env.d.ts (lo genera dev/build)
-npm run build        # build de producción
-npx next start       # servir el build
-```
-
-No existen `npm run typecheck`, `check`, `smoke` ni generador de landings.
-
-### Validaciones (09/12/2026, rama `lista-de-espera-vao`)
-
-| Validación | Resultado | Observaciones |
+| Momento | Qué pasa | Archivo |
 | --- | --- | --- |
-| `npm ci` | ✅ OK | Lockfile intacto. `npm audit` informa 19 vulnerabilidades (2 críticas) en dependencias existentes; no se tocaron |
-| Lint de los archivos nuevos/modificados | ✅ 0 problemas | |
-| `npm run lint` completo | ❌ 11 errores, 2 avisos | **Preexistentes**: `master` sin cambios da exactamente lo mismo (13 problemas). Ninguno en archivos de esta landing |
-| `npx tsc --noEmit` | ✅ OK | Tras generarse `next-env.d.ts` con el build |
-| `npm run build` | ⚠️ Intermitente | Fallo **preexistente** de Turbopack con `next/font/google` (`Can't resolve '@vercel/turbopack-next/internal/font/google/font'`). Reproducido en `master` limpio (1 de 5). Cuando compila, todas las rutas salen estáticas (○), incluida `/lista-de-espera-vao` |
-| `/lista-de-espera-vao` | ✅ 200 | `<meta name="robots" content="noindex, nofollow">`, título provisional |
-| Tracking en `/lista-de-espera-vao` | ✅ Inactivo | DOM tras ejecutar JS (Edge headless): ningún script de `sgtm.pilarsousa.es`, `connect.facebook.net` ni `clarity.ms`; sin noscript de GTM ni del Pixel |
-| Tracking en `/volver-al-origen` | ✅ Sin cambios | Siguen inyectándose GTM, Pixel y Clarity |
-| `/`, `/lista-de-espera`, `/volver-al-origen` | ✅ 200 | Títulos y robots igual que antes |
-| 360 px | ✅ Sin scroll horizontal | `scrollWidth` 360 = `innerWidth` 360 |
-| Sitemap / robots.txt | N/A | El proyecto no tiene ninguno de los dos |
+| 01 Reinicio | Logo (botón del easter egg), consola letra a letra, barra a tirones hasta 87 % | `sections/Reinicio.tsx` |
+| 02 Cuenta atrás | `13 · 03` (Cormorant) + contador técnico (JetBrains Mono) | `sections/CuentaAtras.tsx`, `cuentaAtras.ts` |
+| 03 Sobre | Hilo con 5 puntadas → clave en el servidor → lacre en 3 trozos, solapa 3D, sube la tarjeta | `sections/Sobre.tsx`, `ui/Hilo.tsx`, `ui/Clave.tsx`, `ui/Lacre.tsx`, `ui/SobreCapas.tsx` |
+| 04 Invitación | La tarjeta sale del sobre (FLIP) y contiene el formulario | `ui/Invitacion.tsx`, `ui/FormularioInvitacion.tsx` |
+| 05 Confirmación | El formulario se pliega, aparece el número y la barra pasa a 99 % | `ui/Invitacion.tsx`, `ui/BarraSistema.tsx`, `ui/Hud.tsx` |
 
-Nota: los IDs de GTM/Pixel/Clarity aparecen como texto dentro del payload RSC de
-la página excluida (el layout de servidor se los pasa como hijos a
-`<TrackingGate>`), pero no se renderizan ni se ejecutan. Son los mismos IDs
-públicos que lleva el HTML de cualquier otra página del sitio.
+Todo el código de la landing está en `src/components/lista-de-espera-vao/`
+(rutas relativas de la tabla) y en `src/app/lista-de-espera-vao/` (página,
+layout con fuentes y `lista-de-espera-vao.css`). El copy, entero, en
+`content.ts` (marcado APROBADO o FUNCIONAL). La configuración (fecha, interruptor
+de la lista real, puntadas, toques del logo) en `config.ts`.
 
-### Vercel
+Estado del ritual: `ui/EstadoVao.tsx`, un reductor con transiciones explícitas
+(`sellado → clave → abriendo → invitacion → registrado`); cada una solo vale
+desde su estado de origen.
 
-- CLI 61.1.0, sesión iniciada como `bruurog02-1817` (confirmada por Bruno).
-- Equipos visibles: `bruno02-s-projects` (Hobby) y `casc-org` (Pro).
-  **Ninguno contiene el proyecto `pilarsousa`.** Desde que el repositorio pasó a
-  `synxbuild`, el proyecto de Vercel probablemente vive en otra cuenta.
-- La carpeta **no** está vinculada a ningún proyecto (`.vercel` no existe) y no
-  se creó ni se desplegó nada.
-- Si el proyecto `pilarsousa` está conectado a `synxbuild/pilarsousa`, **subir la
-  rama genera un deploy de preview automático** (no toca producción, que sale de
-  `master`). Ese preview tendrá `noindex` y no cargará tracking en esta ruta.
+### Qué se reutilizó de otras landings (copiado y adaptado, nunca importado)
 
-### Lanzamiento (cuando la landing esté terminada)
+| Efecto | Origen | Aquí |
+| --- | --- | --- |
+| Lluvia en canvas (20–24 fps, `destination-out`, pausa) | `bootcamp-v2/ui/MatrixRain`, `lista-de-espera/ui/LluviaCodigo` | `ui/LluviaVao.tsx`, con densidad por bordes y la pista dorada |
+| Texto que se descifra | `volver-al-origen/ui/DecryptedText` | Consola (`ui/hooks.ts` → `useEscritura`) y número de invitación |
+| Cuenta atrás segura para hidratación | `bootcamp-v2/ui/useCountdown` | `cuentaAtras.ts` |
+| Hora de Madrid sin desfase fijo | `neurometafisica-v1/horario.ts` | `cuentaAtras.ts` |
+| Degradado metálico desplazándose | `bootcamp-v2/ui/GoldText` | `.vao-oro-texto` |
+| Lacre con anillos y romanos | `neurometafisica-v1/ui/Sello` | `ui/Lacre.tsx`, como cera y partible |
+| Entrada desenfocada/sobreexpuesta | `EntradaScroll` / `ScrollIn` | Entradas por momento (`useAparece` + CSS) |
+| Pliegue con `grid-rows` | `neurometafisica-v1/ui/Pliegue` | Formulario ↔ confirmación |
+| Teléfono con prefijo + país por `/api/geo` | `lista-de-espera/ui/WaitlistForm` | `ui/FormularioInvitacion.tsx` |
 
-Pasos que **requieren autorización explícita**, todos en el mismo cambio:
+**No se reutilizó, a propósito:** el haz WebGL (`LaserFlow`, three.js, ~600 KB),
+Lenis (secuestra el scroll y competiría con el arrastre del hilo) y las rejillas
+WebGL. **Animación:** GSAP (ya en el proyecto) para la apertura y el FLIP;
+`requestAnimationFrame` propio para el hilo y la lluvia; CSS para el resto.
 
-1. Quitar `/lista-de-espera-vao` de `RUTAS_SIN_TRACKING` (si no, la landing no
-   mide nada; y con un rewrite puesto, el tracking quedaría a medias).
-2. Poner `ENVIO_REAL_ACTIVO = true` y probar un registro real.
-3. Quitar el `noindex` del layout si la landing tiene que indexarse.
-4. En `next.config.ts`, cambiar el destino del rewrite de la raíz para el host
-   `lp.pilarsousa.es`: de `/volver-al-origen` a `/lista-de-espera-vao`. Revisar
-   también qué hacer con `/lista-de-espera-3.0` y `/lista-de-espera-3`.
-5. Fusionar en `master` → deploy a producción.
+### Dependencias
+
+Ninguna nueva. `libphonenumber-js` ya estaba instalada (es el motor de
+`react-phone-number-input`) y se declaró en `package.json` **en la misma versión
+instalada (1.13.9)**: la validación del servidor la necesita sin los
+componentes de React. El lockfile solo cambia en esa declaración.
+
+### Supabase
+
+SQL ejecutado y verificado por Bruno el 9/12/2026 (las 12 comprobaciones de
+`docs/lista-de-espera-vao-verificacion.sql` correctas). El script está en
+`docs/lista-de-espera-vao.sql` (idempotente; no se debe cambiar sin una
+migración aparte y autorizada).
+
+| Objeto | Para qué |
+| --- | --- |
+| `vao_waitlist_visits` | Una fila por navegador: número de llegada, hash del identificador, `unlocked_at`, UTM de la primera llegada |
+| `vao_waitlist_registrations` | Registros: nombre, email, WhatsApp E.164, "¿Por qué ahora?", `invitation_code` (`VAO · 0412`) |
+| `vao_waitlist_position_production_seq` / `_test_seq` | Contadores atómicos separados: las pruebas no consumen números reales |
+| `vao_waitlist_arrive` / `_unlock` / `_register` | Únicas puertas de entrada; solo las ejecuta `service_role` |
+
+- **Número = orden de llegada**, no de registro. Lo asigna la base la primera
+  vez que un navegador entra (`POST /api/lista-de-espera-vao/llegada`). Puede
+  haber huecos (quien no se registra conserva su número).
+- **Identidad anónima:** cookie `vao_llegada` httpOnly (1 año, solo para
+  `/api/lista-de-espera-vao`); a la base llega su SHA-256. Las pestañas
+  simultáneas se serializan con `navigator.locks`. Incógnito, cookies borradas,
+  otro dispositivo u otro navegador (incluido el navegador interno de Instagram
+  o WhatsApp frente a Safari/Chrome) = llegada nueva.
+- **Seguridad:** RLS sin policies; `anon` y `authenticated` sin permisos;
+  `service_role` solo SELECT/INSERT (no borra ni modifica registros, ni la
+  posición de una llegada). El registro exige haber resuelto la clave en el
+  servidor (`unlocked_at`).
+
+### Variables de entorno
+
+| Variable | Dónde | Nota |
+| --- | --- | --- |
+| `SUPABASE_URL` | Vercel (Production + Preview) y `.env.local` | Ya existe para otras landings |
+| `SUPABASE_SERVICE_ROLE_KEY` | Ídem | **Obligatoria**: con la ANON_KEY la landing no registra (fallo cerrado) |
+| `VAO_SIMULAR_BASE=1` | Solo `.env.local`, opcional | Base en memoria para probar sin Supabase; ignorada en Vercel Production |
+
+El entorno (`production`/`test`) lo decide el servidor
+(`servidor/entorno.ts`): `production` solo con `VERCEL_ENV=production` **y**
+`ENVIO_REAL_ACTIVO = true`.
+
+### Validaciones (9/12/2026)
+
+| Validación | Resultado | Notas |
+| --- | --- | --- |
+| Lint (archivos de la landing, API, layout raíz, filtro de tracking) | ✅ 0 problemas | El lint completo del proyecto sigue con 11 errores **preexistentes** en otras landings |
+| `npx tsc --noEmit` | ✅ | |
+| `npm run build` | ✅ | `/lista-de-espera-vao` estática (○); las 3 APIs dinámicas (ƒ). Ver "Riesgos" |
+| Ritual completo, 16 tamaños (320→2560 + 844×390 y 667×375 apaisados) | ✅ | Hilo → clave → apertura → formulario → registro → 99 %; sin desborde horizontal ni errores de consola |
+| Gesto táctil real (360×740 y 390×844, eventos touch) | ✅ | También en el build de producción |
+| Teclado (mantener Espacio) | ✅ | 2 puntadas en 1,4 s; soltar conserva lo avanzado; foco pasa a la clave |
+| Movimiento reducido | ✅ | Lluvia quieta con la pista fija; recorrido completo; foco al título de la invitación |
+| Easter egg del logo | ✅ | Nada con 12 toques; el 13.º escribe el mensaje |
+| Pista dorada | ✅ | Detectada en el canvas; secuencia `1 3 - 0 3` |
+| API: otro origen / sin cookie / sin clave / datos inválidos / trampa / cuerpo enorme | ✅ | 403 / 403 / 403 / 400 / 400 / 400 |
+| API: número propuesto por el cliente | ✅ ignorado | La base asigna el de llegada |
+| API: reenvío del mismo navegador / email repetido | ✅ | Mismo número / 409 «Ese email ya está en la lista.» |
+| SQL en PGlite (Postgres 17) | ✅ 41/41 | Antes de entregarlo |
+| Tracking en `/lista-de-espera-vao` | ✅ inactivo | Sin GTM/Pixel/Clarity en el DOM ejecutado; `noindex, nofollow` |
+
+#### Rendimiento (Lighthouse 12, móvil simulado, laboratorio, build de producción local)
+
+| Medida | Resultado | Objetivo |
+| --- | --- | --- |
+| Accesibilidad / Buenas prácticas | 100 / 100 | — |
+| CLS | 0,005 | ≤ 0,1 ✅ |
+| FCP | 1,2–1,8 s | — |
+| LCP (el logo) | **6,5–7,1 s** | ≤ 2,5 s ❌ |
+| TBT | 280–1 790 ms (muy variable entre pasadas) | — |
+| INP | No medido (requiere datos reales de uso) | ≤ 200 ms |
+
+Ya optimizado en la landing: la invitación (con react-phone-number-input,
+~440 KB) y GSAP se cargan bajo demanda al soltar el hilo; la lluvia arranca en
+reposo y sin `shadowBlur`; el logo no empieza con opacidad 0 (era invisible
+para el LCP).
+
+**Causa principal del LCP, PREEXISTENTE y global:** el layout raíz precarga en
+TODAS las rutas las fuentes de todas las landings (14 archivos, 622 KB en esta
+página; solo 4 son de ésta). Experimento (revertido): con `preload: false` en
+las 9 fuentes del raíz que esta landing no usa, **LCP 3,8–4,2 s** y fuentes
+151 KB. Es un cambio en `src/app/layout.tsx` que toca a todas las landings:
+**pendiente de autorización** como cambio aparte.
+
+**Todo lo anterior es emulación** (Edge headless vía DevTools). **No se probó en
+dispositivos físicos** ni dentro del navegador de Instagram o WhatsApp: hay que
+hacerlo en el preview.
 
 ### Riesgos conocidos
 
-- **Build intermitente** (preexistente). Si falla en Vercel, reintentar el
-  deploy. Arreglo de fondo probable: subir Next a 16.3.x (el starter de la
-  agencia ya usa 16.3.8 y documenta avisos de seguridad críticos sin parche en la
-  línea 16.2). Es un cambio global: fuera del alcance de esta landing.
-- **Lint en rojo** (preexistente, 11 errores en otras landings).
+- **Fuentes de Google en Turbopack (preexistente).** `next build` falla a
+  veces con "next/font/google queries have exactly one entry"; reproducido en
+  `master` limpio. En `next dev` el fallo **queda cacheado**: si aparece, parar
+  el servidor y borrar `.next`. Arreglo de fondo probable: Next 16.3.x (cambio
+  global, fuera de esta landing).
+- La pista está en el JavaScript del navegador (la secuencia de la lluvia):
+  es un acertijo, no una credencial.
+- El límite de frecuencia de la API es en memoria por instancia: frena
+  repeticiones, no ataques distribuidos (para eso, Firewall de Vercel).
+
+### Lanzamiento (todo con autorización explícita, en el mismo cambio)
+
+1. Resolver privacidad (texto + política) y, si hace falta, guardar
+   `privacy_accepted_at` / `privacy_version` (las columnas ya existen).
+2. Fijar la hora del 13/03 en `config.ts` (y qué pasa al llegar a cero).
+3. `ENVIO_REAL_ACTIVO = true` en `config.ts`.
+4. Quitar `/lista-de-espera-vao` de `src/lib/rutas-sin-tracking.ts`.
+5. Quitar el `noindex` del layout si debe indexarse.
+6. `next.config.ts`: la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
+   a `/lista-de-espera-vao` (y decidir qué hacer con `/lista-de-espera-3*`).
+7. Comprobar `SUPABASE_SERVICE_ROLE_KEY` en Vercel Production.
+8. Merge a `master` → deploy.
 
 ### Pendiente
 
 | Tarea | Estado |
 | --- | --- |
-| Infraestructura local | ✅ Hecho |
-| Commit local en `lista-de-espera-vao` | ✅ Hecho |
-| Push de la rama a GitHub | ⏳ Pendiente de autorización |
-| Acceso al proyecto de Vercel `pilarsousa` | 🚫 Bloqueado: la cuenta actual no lo ve |
-| Deploy de preview | 🚫 Bloqueado (depende de lo anterior y del push) |
-| URL pública definitiva | ⏳ Pendiente de confirmar |
-| Diseño, copy, formulario, gracias (PROMPT 2) | ⏳ Pendiente |
-| Lanzamiento en `lp.pilarsousa.es` | ⏳ Pendiente (ver "Lanzamiento") |
+| Push de la rama | ⏳ Pendiente de autorización |
+| Acceso al proyecto de Vercel / preview | 🚫 Bloqueado |
+| Prueba en iPhone/Android reales e in-app (Instagram, WhatsApp) | ⏳ En el preview |
+| Revisión del sonido | ⏳ Bruno / Pilar |
+| Microtextos FUNCIONALES de `content.ts` (errores, "Clave", "Abrir", "Sonido") | ⏳ Revisión |
+| Hora del 13/03 y comportamiento en cero | ⏳ Pendiente del cliente |
+| Privacidad | ⏳ Bloquea registros reales |
