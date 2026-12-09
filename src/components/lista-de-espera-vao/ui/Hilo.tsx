@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { PUNTADAS } from "@/components/lista-de-espera-vao/config";
 import { SOBRE } from "@/components/lista-de-espera-vao/content";
+import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import { ESCENA, NUDO, PUNTADAS_XY, REPOSO, pctX, pctY } from "@/components/lista-de-espera-vao/ui/geometria";
 import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
@@ -11,47 +12,57 @@ import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks
   EL HILO DORADO — la interacción central.
 
   Dibujo: dos vueltas de hilo (horizontal y vertical) cruzan el sobre y se
-  anudan bajo el lacre; de ahí cuelga un cabo que termina en un tirador. Cinco
-  puntadas sujetan las vueltas al papel.
+  anudan bajo el lacre; de ahí cuelga un cabo con una cuenta y una borla.
+  Cinco puntadas sujetan las vueltas al papel.
 
   ── EL GESTO ──
-  · Se tira del tirador con el dedo o el ratón (Pointer Events + captura del
-    puntero: el gesto sigue aunque el dedo se salga del tirador). Cuenta tirar
-    hacia ABAJO o hacia un LADO; hacia arriba no.
-  · RESISTENCIA: el tirador se mueve menos que el dedo y cada vez menos (curva
-    de goma), y el hilo se tensa y brilla más cuanto más se tira.
-  · Cada tramo de recorrido hace saltar UNA puntada, con un destello dorado (y
-    un tic si el sonido está activo, y una vibración mínima en Android).
-  · Si se suelta antes: el tirador vuelve con un muelle, PERO las puntadas que
-    ya saltaron no vuelven. Lo avanzado no se pierde del todo; solo el tramo en
-    curso. Nunca se queda trabado.
-  · Al saltar la quinta, las vueltas se deslizan hacia el nudo y el cabo cae.
+  · Se tira de la cuenta con el dedo o el ratón (Pointer Events + captura: el
+    gesto sigue aunque el dedo se salga). Cuenta tirar hacia ABAJO o hacia un
+    LADO; hacia arriba no.
+  · RESISTENCIA: la cuenta se mueve menos que el dedo (curva de goma) y el hilo
+    brilla más cuanto más se tensa.
+  · Cada tramo hace saltar UNA puntada: destello dorado, el tramo de hilo que
+    sujetaba se AFLOJA, el cabo da un pequeño tirón (se nota que algo cede), tic
+    si hay sonido y vibración mínima en Android.
+  · Si se suelta antes: vuelve con un muelle (con un leve latigazo del cabo),
+    pero las puntadas saltadas no vuelven. Nunca se queda trabado.
+  · Al saltar la quinta, las vueltas se recogen hacia el nudo y el cabo cae.
 
   ── TECLADO ──
-  Con el tirador enfocado, MANTENER la barra espaciadora tira a ritmo fijo
-  (~0,55 s por puntada) y soltarla es soltar el hilo: el mismo gesto, no un
-  atajo. La barra solo se intercepta en este botón.
+  Con la cuenta enfocada, MANTENER la barra espaciadora tira a ritmo fijo; el
+  mismo gesto, no un atajo. Solo se intercepta en este botón.
 
-  ── SCROLL EN MÓVIL ──
-  touch-action: none SOLO en el tirador. El resto de la página hace scroll
-  con normalidad, incluida la zona del sobre.
-
-  ── RENDIMIENTO ──
-  Todo el movimiento va por refs y requestAnimationFrame. React solo se entera
-  cuando salta una puntada (5 veces en total).
+  ── RENDIMIENTO (pensado para Safari iOS) ──
+  · Tres capas: las vueltas y puntadas (se pintan solo cuando salta una
+    puntada), su brillo (otra capa a la que solo se le cambia la OPACIDAD, que
+    compone la GPU) y el cabo, lo único que se redibuja al tirar.
+  · Los eventos del dedo (hasta 120/s en iPhone) solo guardan la posición; se
+    dibuja una vez por cuadro con requestAnimationFrame.
+  · Nada de variables CSS ni filtros: la luz de debajo y el lacre se actualizan
+    escribiendo transform/opacity directamente en esos elementos.
+  · Mientras se tira, la lluvia de fondo baja su cadencia (carga.ts).
 */
 
-type Props = {
-  alSoltarse: () => void;
-};
+type Props = { alSoltarse: () => void };
 
-const L_MAX = 64; // desplazamiento visual máximo del tirador (unidades viewBox)
+const L_MAX = 64; // desplazamiento visual máximo de la cuenta (unidades viewBox)
 const RITMO_TECLADO = 0.55; // segundos por puntada con la barra espaciadora
 
-/* El escenario (recibe --tension y --brillo para la luz y el lacre) se busca
-   desde el propio SVG del hilo, en vez de recibirlo como prop. */
-function escenaDe(el: Element | null): HTMLElement | null {
-  return el?.closest<HTMLElement>(".vao-escena") ?? null;
+/* Los cuatro tramos van del borde al nudo (así se recogen HACIA el nudo).
+   Tensos son rectos; cuando su puntada salta, se aflojan en una leve comba. */
+function tramos(saltadas: number) {
+  const suelta = (i: number) => saltadas > i;
+  const { x: nx, y: ny } = NUDO;
+  return [
+    suelta(0) ? `M-6 ${ny + 5} Q90 ${ny + 13} ${nx} ${ny}` : `M-6 ${ny} H${nx}`,
+    suelta(4)
+      ? `M406 ${ny + 6} Q300 ${ny + 16} ${nx} ${ny}`
+      : suelta(1)
+        ? `M406 ${ny + 5} Q336 ${ny + 11} 286 ${ny} L${nx} ${ny}`
+        : `M406 ${ny} H${nx}`,
+    suelta(2) ? `M${nx + 4} -6 Q${nx - 9} 70 ${nx} ${ny}` : `M${nx} -6 V${ny}`,
+    suelta(3) ? `M${nx - 3} 286 Q${nx + 10} 220 ${nx} ${ny}` : `M${nx} 286 V${ny}`,
+  ];
 }
 
 export function Hilo({ alSoltarse }: Props) {
@@ -66,52 +77,86 @@ export function Hilo({ alSoltarse }: Props) {
   const [agarrado, setAgarrado] = useState(false);
 
   const boton = useRef<HTMLButtonElement>(null);
+  const capaBrillo = useRef<SVGSVGElement>(null);
+  const capaCabo = useRef<SVGSVGElement>(null);
   const cabo = useRef<SVGPathElement>(null);
-  const cabo2 = useRef<SVGPathElement>(null);
+  const caboSombra = useRef<SVGPathElement>(null);
   const tirador = useRef<SVGGElement>(null);
-  const lienzo = useRef<SVGSVGElement>(null);
+  const borla = useRef<SVGGElement>(null);
 
   /* Estado del gesto: refs, para no re-renderizar en cada cuadro. */
   const g = useRef({
     saltadas: 0,
     base: 0, // px ya "ganados" al empezar el gesto (puntadas saltadas × paso)
     d: 0, // px tirados en el gesto actual
-    dirX: 0,
-    dirY: 1,
-    ox: 0, // desplazamiento visual (viewBox)
+    ox: 0, // desplazamiento visual de la cuenta (viewBox)
     oy: 0,
     vx: 0,
     vy: 0,
+    px: 0, // posición del cuadro anterior (para el latigazo)
+    py: 0,
+    tiron: 0, // impulso extra cuando salta una puntada
     activo: false,
     teclado: false,
     inicio: { x: 0, y: 0 },
+    dedo: { x: 0, y: 0 },
+    pendiente: false,
     escala: 1, // px por unidad de viewBox
     paso: 24, // px por puntada (se recalcula al empezar cada gesto)
     raf: 0,
     ultimo: 0,
     terminado: false,
+    luz: null as HTMLElement | null,
+    lacre: null as HTMLElement | null,
+    lacreBrillo: null as HTMLElement | null,
   });
 
-  /* ── Dibujar ───────────────────────────────────────────────────────────── */
+  const enlazarEscena = useCallback(() => {
+    const s = g.current;
+    const escena = capaCabo.current?.closest<HTMLElement>(".vao-escena");
+    if (!escena) return;
+    s.luz = escena.querySelector<HTMLElement>(".vao-escena__luz");
+    s.lacre = escena.querySelector<HTMLElement>(".vao-lacre__cuerpo");
+    s.lacreBrillo = escena.querySelector<HTMLElement>(".vao-lacre__brillo");
+    s.escala = escena.clientWidth / ESCENA.ancho;
+    /* ~24 px por puntada en un móvil (~120 px las cinco), 34 px como mucho. */
+    s.paso = Math.min(34, Math.max(20, escena.clientHeight * 0.065));
+  }, []);
+
+  /* ── Dibujar (una vez por cuadro como mucho) ─────────────────────────────── */
   const aplicar = useCallback(() => {
     const s = g.current;
-    const hx = REPOSO.x + s.ox;
-    const hy = REPOSO.y + s.oy;
+    const ox = s.ox + s.tiron * (s.ox === 0 && s.oy === 0 ? 0 : s.ox / (Math.hypot(s.ox, s.oy) || 1));
+    const oy = s.oy + s.tiron * (s.ox === 0 && s.oy === 0 ? 1 : s.oy / (Math.hypot(s.ox, s.oy) || 1));
+    const hx = REPOSO.x + ox;
+    const hy = REPOSO.y + oy;
     const tension = Math.min(1, Math.hypot(s.ox, s.oy) / L_MAX);
-    /* El cabo cuelga con comba en reposo y se tensa en línea recta al tirar. */
-    const cx = NUDO.x + (hx - NUDO.x) * 0.5 + (1 - tension) * 26;
-    const cy = NUDO.y + (hy - NUDO.y) * 0.5 + (1 - tension) * 18;
+
+    /* Latigazo: el punto de control del cabo se queda atrás respecto del
+       movimiento de la cuenta, como un hilo de verdad. */
+    const lagX = Math.max(-14, Math.min(14, (s.px - hx) * 0.9));
+    const lagY = Math.max(-14, Math.min(14, (s.py - hy) * 0.9));
+    s.px = hx;
+    s.py = hy;
+    const cx = NUDO.x + (hx - NUDO.x) * 0.5 + (1 - tension) * 26 + lagX;
+    const cy = NUDO.y + (hy - NUDO.y) * 0.5 + (1 - tension) * 18 + lagY;
     const d = `M${NUDO.x} ${NUDO.y} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`;
     cabo.current?.setAttribute("d", d);
-    cabo2.current?.setAttribute("d", d);
+    caboSombra.current?.setAttribute("d", d);
     tirador.current?.setAttribute("transform", `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);
+    /* La borla cuelga en la dirección del cabo. */
+    const ang = (Math.atan2(hy - cy, hx - cx) * 180) / Math.PI - 90;
+    borla.current?.setAttribute("transform", `rotate(${ang.toFixed(1)})`);
+
     if (boton.current) {
-      boton.current.style.transform = `translate(-50%, -50%) translate(${(s.ox * s.escala).toFixed(1)}px, ${(s.oy * s.escala).toFixed(1)}px)`;
+      boton.current.style.transform = `translate(-50%, -50%) translate3d(${(ox * s.escala).toFixed(1)}px, ${(oy * s.escala).toFixed(1)}px, 0)`;
     }
     const brillo = Math.min(1, (s.saltadas + (s.activo ? Math.min(1, s.d / s.paso) : 0)) / PUNTADAS);
-    const escena = escenaDe(lienzo.current);
-    escena?.style.setProperty("--tension", tension.toFixed(3));
-    escena?.style.setProperty("--brillo", brillo.toFixed(3));
+    if (capaBrillo.current) capaBrillo.current.style.opacity = (0.15 * brillo + 0.85 * tension).toFixed(3);
+    /* La luz de debajo crece con el progreso y se intensifica pasada la mitad. */
+    if (s.luz) s.luz.style.opacity = (0.1 + brillo * 0.45 + (brillo > 0.5 ? 0.18 : 0)).toFixed(3);
+    if (s.lacre) s.lacre.style.transform = `translate3d(0, ${(tension * 3).toFixed(2)}px, 0)`;
+    if (s.lacreBrillo) s.lacreBrillo.style.opacity = (0.2 + brillo * 0.8).toFixed(3);
   }, []);
 
   /* ── Puntadas ──────────────────────────────────────────────────────────── */
@@ -120,8 +165,8 @@ export function Hilo({ alSoltarse }: Props) {
       setSaltadas(n);
       setAviso(SOBRE.puntadaSr(n, PUNTADAS));
       sonar("puntada");
-      /* Vibración mínima (solo Android la admite), y solo tras un gesto real:
-         sin él el navegador la bloquea y deja un aviso en la consola. */
+      g.current.tiron = 7; // el cabo cede un poco de golpe
+      /* Vibración mínima (solo Android la admite), y solo tras un gesto real. */
       if (!reducido && "vibrate" in navigator && navigator.userActivation?.hasBeenActive) {
         navigator.vibrate(12);
       }
@@ -133,6 +178,7 @@ export function Hilo({ alSoltarse }: Props) {
     const s = g.current;
     if (s.terminado) return;
     s.terminado = true;
+    if (s.activo) cargaIntensa.salir();
     s.activo = false;
     cancelAnimationFrame(s.raf);
     setSuelto(true);
@@ -146,12 +192,11 @@ export function Hilo({ alSoltarse }: Props) {
       const s = g.current;
       if (s.terminado) return;
       s.d = Math.max(0, d);
-      s.dirX = dirX;
-      s.dirY = dirY;
       /* Curva de goma: cuanto más se tira, menos cede. */
       const mag = L_MAX * (1 - Math.exp(-(s.d / s.escala) / (L_MAX * 1.35)));
       s.ox = dirX * mag;
       s.oy = dirY * mag;
+      s.tiron *= 0.82; // el tirón de la puntada se disipa en unos cuadros
       const objetivo = Math.min(PUNTADAS, Math.floor((s.base + s.d) / s.paso));
       if (objetivo > s.saltadas) {
         for (let n = s.saltadas + 1; n <= objetivo; n++) saltar(n);
@@ -170,6 +215,8 @@ export function Hilo({ alSoltarse }: Props) {
     s.activo = false;
     s.teclado = false;
     s.d = 0;
+    s.tiron = 0;
+    cargaIntensa.salir();
     setAgarrado(false);
     cancelAnimationFrame(s.raf);
     if (reducido) {
@@ -202,42 +249,56 @@ export function Hilo({ alSoltarse }: Props) {
 
   const empezar = useCallback(() => {
     const s = g.current;
-    const el = escenaDe(lienzo.current);
     cancelAnimationFrame(s.raf);
-    if (el) {
-      s.escala = el.clientWidth / ESCENA.ancho;
-      /* El recorrido por puntada escala con el escenario: ni eterno en una
-         pantalla grande ni de un milímetro en un móvil pequeño. Ajustado tras
-         probarlo en iPhone para que UN gesto corto del pulgar baste: ~24 px
-         por puntada en un móvil (~120 px las cinco), 34 px como mucho. */
-      s.paso = Math.min(34, Math.max(20, el.clientHeight * 0.065));
-    }
+    enlazarEscena();
     s.base = s.saltadas * s.paso;
     s.d = 0;
     s.activo = true;
+    cargaIntensa.entrar();
     setAgarrado(true);
-  }, []);
+  }, [enlazarEscena]);
 
   /* ── Puntero (dedo y ratón) ────────────────────────────────────────────── */
+  const pintarDedo = useCallback(() => {
+    const s = g.current;
+    s.pendiente = false;
+    if (!s.activo || s.teclado) return;
+    const dx = s.dedo.x - s.inicio.x;
+    const dy = Math.max(0, s.dedo.y - s.inicio.y);
+    const d = Math.hypot(dx, dy);
+    if (d < 0.5) tirar(0, 0, 1);
+    else tirar(d, dx / d, dy / d);
+  }, [tirar]);
+
   const alBajar = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (g.current.terminado || g.current.teclado) return;
+    const s = g.current;
+    /* Un segundo dedo mientras ya se tira no inicia otro gesto. */
+    if (s.terminado || s.teclado || s.activo) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     empezar();
-    g.current.inicio = { x: e.clientX, y: e.clientY };
+    s.inicio = { x: e.clientX, y: e.clientY };
+    s.dedo = { x: e.clientX, y: e.clientY };
   };
   const alMover = (e: React.PointerEvent<HTMLButtonElement>) => {
     const s = g.current;
     if (!s.activo || s.teclado) return;
-    const dx = e.clientX - s.inicio.x;
-    const dy = Math.max(0, e.clientY - s.inicio.y);
-    const d = Math.hypot(dx, dy);
-    if (d < 0.5) return tirar(0, 0, 1);
-    tirar(d, dx / d, dy / d);
+    s.dedo = { x: e.clientX, y: e.clientY };
+    if (!s.pendiente) {
+      s.pendiente = true;
+      s.raf = requestAnimationFrame(pintarDedo);
+    }
   };
   const alSubir = () => {
-    if (!g.current.teclado) soltar();
+    const s = g.current;
+    if (s.teclado) return;
+    if (s.pendiente) {
+      cancelAnimationFrame(s.raf);
+      s.pendiente = false;
+      pintarDedo(); // el último tramo del gesto también cuenta
+    }
+    soltar();
   };
 
   /* ── Teclado: mantener la barra espaciadora ────────────────────────────── */
@@ -264,7 +325,6 @@ export function Hilo({ alSoltarse }: Props) {
     e.preventDefault();
     if (g.current.teclado) {
       g.current.teclado = false;
-      g.current.activo = true;
       soltar();
     }
   };
@@ -276,90 +336,90 @@ export function Hilo({ alSoltarse }: Props) {
   };
 
   useEffect(() => {
+    enlazarEscena();
     aplicar();
     const s = g.current;
-    return () => cancelAnimationFrame(s.raf);
-  }, [aplicar]);
+    return () => {
+      cancelAnimationFrame(s.raf);
+      if (s.activo) cargaIntensa.salir();
+    };
+  }, [aplicar, enlazarEscena]);
+
+  const d = tramos(saltadas);
+  const caja = `0 0 ${ESCENA.ancho} ${ESCENA.alto}`;
 
   return (
     <>
-      <svg
-        ref={lienzo}
-        viewBox={`0 0 ${ESCENA.ancho} ${ESCENA.alto}`}
-        className="vao-hilo"
-        data-suelto={suelto ? "true" : "false"}
-        aria-hidden
-      >
+      {/* Capa 1: vueltas y puntadas (solo se repinta cuando salta una). */}
+      <svg viewBox={caja} className="vao-hilo vao-hilo--base" data-suelto={suelto ? "true" : "false"} aria-hidden>
         <defs>
           <linearGradient id="vh-oro" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#A8822F" />
             <stop offset="0.45" stopColor="#F8E3A6" />
             <stop offset="1" stopColor="#D6B25E" />
           </linearGradient>
-          <radialGradient id="vh-destello">
-            <stop offset="0" stopColor="#FFF8DF" stopOpacity="1" />
-            <stop offset="0.35" stopColor="#F8E3A6" stopOpacity="0.8" />
-            <stop offset="1" stopColor="#D6B25E" stopOpacity="0" />
-          </radialGradient>
           <radialGradient id="vh-cuenta" cx="0.35" cy="0.3" r="0.75">
             <stop offset="0" stopColor="#FFF4D2" />
             <stop offset="0.45" stopColor="#D6B25E" />
             <stop offset="1" stopColor="#7A5A1C" />
           </radialGradient>
         </defs>
-
-        {/* Las dos vueltas, en cuatro tramos que van del borde al nudo: al
-            soltarse se recogen hacia el nudo (stroke-dashoffset). */}
         <g className="vao-hilo__vueltas">
-          {[
-            `M-6 ${NUDO.y} H${NUDO.x}`,
-            `M406 ${NUDO.y} H${NUDO.x}`,
-            `M${NUDO.x} -6 V${NUDO.y}`,
-            `M${NUDO.x} 286 V${NUDO.y}`,
-          ].map((d) => (
-            <g key={d}>
-              <path d={d} pathLength={1} className="vao-hilo__sombra" />
-              <path d={d} pathLength={1} className="vao-hilo__trazo" />
+          {d.map((tramo, i) => (
+            <g key={i}>
+              <path d={tramo} pathLength={1} className="vao-hilo__sombra" />
+              <path d={tramo} pathLength={1} className="vao-hilo__trazo" />
             </g>
           ))}
         </g>
+        {PUNTADAS_XY.map((p, i) => (
+          <g
+            key={i}
+            className="vao-puntada"
+            data-saltada={i < saltadas ? "true" : "false"}
+            transform={`translate(${p.x} ${p.y})${p.x === NUDO.x ? " rotate(90)" : ""}`}
+          >
+            <line x1="-3.5" y1="-6" x2="3.5" y2="6" />
+            <line x1="3.5" y1="-6" x2="-3.5" y2="6" />
+          </g>
+        ))}
+      </svg>
 
-        {PUNTADAS_XY.map((p, i) => {
-          const vertical = p.x === NUDO.x;
-          return (
-            <g
-              key={i}
-              className="vao-puntada"
-              data-saltada={i < saltadas ? "true" : "false"}
-              transform={`translate(${p.x} ${p.y})`}
-            >
-              <circle className="vao-puntada__destello" r="22" fill="url(#vh-destello)" />
-              <g className="vao-puntada__chispas">
-                <line x1="0" y1="-8" x2="0" y2="-17" />
-                <line x1="7" y1="5" x2="14" y2="11" />
-                <line x1="-7" y1="5" x2="-14" y2="11" />
-                <line x1="9" y1="-4" x2="17" y2="-7" />
-              </g>
-              <g className="vao-puntada__x" transform={vertical ? "rotate(90)" : undefined}>
-                <line x1="-3.5" y1="-6" x2="3.5" y2="6" />
-                <line x1="3.5" y1="-6" x2="-3.5" y2="6" />
-              </g>
-            </g>
-          );
-        })}
+      {/* Capa 2: brillo de tensión de las vueltas. Solo cambia su opacidad. */}
+      <svg
+        ref={capaBrillo}
+        viewBox={caja}
+        className="vao-hilo vao-hilo--brillo"
+        data-suelto={suelto ? "true" : "false"}
+        aria-hidden
+      >
+        {d.map((tramo, i) => (
+          <g key={i}>
+            <path d={tramo} className="vao-hilo__halo vao-hilo__halo--ancho" />
+            <path d={tramo} className="vao-hilo__halo" />
+          </g>
+        ))}
+      </svg>
 
-        <g className="vao-hilo__cabo">
-          <path ref={cabo2} className="vao-hilo__sombra" />
-          <path ref={cabo} className="vao-hilo__trazo vao-hilo__trazo--cabo" />
-          <g ref={tirador} className="vao-hilo__tirador">
+      {/* Capa 3: el cabo y la cuenta, lo único que se redibuja al tirar. */}
+      <svg ref={capaCabo} viewBox={caja} className="vao-hilo vao-hilo--cabo" data-suelto={suelto ? "true" : "false"} aria-hidden>
+        <path ref={caboSombra} className="vao-hilo__sombra" />
+        <path ref={cabo} className="vao-hilo__trazo vao-hilo__trazo--cabo" />
+        <g ref={tirador}>
+          <g ref={borla} className="vao-hilo__borla">
             <line x1="-2" y1="7" x2="-4" y2="19" />
             <line x1="0" y1="7" x2="0" y2="21" />
             <line x1="2" y1="7" x2="4" y2="19" />
-            <circle r="8" fill="url(#vh-cuenta)" />
-            <circle r="8" fill="none" stroke="#FFF4D2" strokeOpacity="0.4" strokeWidth="0.8" />
           </g>
+          <circle r="8" fill="url(#vh-cuenta)" />
+          <circle r="8" fill="none" stroke="#FFF4D2" strokeOpacity="0.4" strokeWidth="0.8" />
         </g>
       </svg>
+
+      {/* Destellos de las puntadas: capas HTML que la GPU anima sola. */}
+      {PUNTADAS_XY.slice(0, saltadas).map((p, i) => (
+        <span key={i} className="vao-destello" style={{ left: pctX(p.x), top: pctY(p.y) }} aria-hidden />
+      ))}
 
       {!suelto && (
         <>

@@ -3,17 +3,26 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { INVITACION, SOBRE } from "@/components/lista-de-espera-vao/content";
+import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import { Clave } from "@/components/lista-de-espera-vao/ui/Clave";
 import { Hilo } from "@/components/lista-de-espera-vao/ui/Hilo";
-import { Lacre } from "@/components/lista-de-espera-vao/ui/Lacre";
+import { LacreEntero, LacreTrozos } from "@/components/lista-de-espera-vao/ui/Lacre";
+import {
+  SobreBolsillo,
+  SobreSolapa,
+  SobreSombraSolapa,
+  SobreSuelo,
+  SobreTrasera,
+} from "@/components/lista-de-espera-vao/ui/SobreCapas";
+import { NUDO, pctX, pctY } from "@/components/lista-de-espera-vao/ui/geometria";
+import { useAparece, useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
 
 /* ── CARGA BAJO DEMANDA ──
    La invitación arrastra el formulario de teléfono (react-phone-number-input:
-   banderas + metadatos, ~440 KB) y GSAP solo se usa en la apertura. Ninguno
-   hace falta para ver la página, así que no van en la carga inicial: se piden
-   en cuanto el hilo se suelta (fase "clave"), mientras la persona busca y
-   escribe la clave, y están listos cuando el sobre se abre. */
+   banderas + metadatos, ~440 KB) y GSAP solo se usa en la apertura. Se piden
+   en cuanto el hilo se suelta (fase "clave"), mientras la persona escribe la
+   clave, y están listos cuando el sobre se abre. */
 const Invitacion = dynamic(
   () => import("@/components/lista-de-espera-vao/ui/Invitacion").then((m) => m.Invitacion),
   { ssr: false },
@@ -22,28 +31,45 @@ const precargar = () => {
   void import("gsap");
   void import("@/components/lista-de-espera-vao/ui/Invitacion");
 };
-import { SobreBolsillo, SobreSolapa, SobreTrasera } from "@/components/lista-de-espera-vao/ui/SobreCapas";
-import { NUDO, pctX, pctY } from "@/components/lista-de-espera-vao/ui/geometria";
-import { useAparece, useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
 
 /*
   MOMENTOS 03 y 04 — El sobre sellado y su apertura.
 
-  Coreografía (aprobada en el plan):
     1. sellado     el hilo ata el sobre; se tira de él (Hilo.tsx)
     2. clave       el hilo se ha soltado; el lacre aguanta con una grieta y la
                    consola pide la clave donde colgaba el cabo (Clave.tsx)
-    3. abriendo    clave correcta: el lacre se parte en tres, la solapa gira y
-                   la tarjeta sube (esta línea de tiempo, con GSAP)
-    4. invitacion  la tarjeta se convierte en la invitación con el formulario
-                   (Invitacion.tsx)
+    3. abriendo    clave correcta: la coreografía de abajo
+    4. invitacion  la tarjeta se convierte en la invitación (Invitacion.tsx)
 
   La invitación no existe en el DOM hasta el paso 4: no hay forma de ver el
   formulario sin pasar por el hilo y la clave desde la interfaz.
 
-  La luz dorada de debajo del sobre crece con el progreso del hilo (--brillo,
-  que escribe Hilo.tsx) y estalla al romperse el lacre.
+  ── LA APERTURA (~2,7 s) ──
+    0,00  el lacre tiembla bajo la tensión
+    0,12  las otras cuatro grietas se propagan desde el punto de impacto
+    0,32  ROTURA: destello, golpe de luz bajo el sobre y sonido; los cinco
+          trozos saltan un instante hacia fuera…
+    0,46  …y caen con gravedad (aceleran), girando también en 3D, mientras las
+          migas de cera se dispersan y caen
+    0,55  la sombra de la solapa se apaga y la solapa gira hacia atrás
+    1,35  la tarjeta sube, con una leve inclinación que se endereza
+    2,20  el papel se retira y deja sola a la tarjeta → paso 4
+
+  ── RENDIMIENTO ──
+  Todo lo que se mueve lo hace con transform y opacity (la GPU compone, nada se
+  repinta): cada trozo del lacre es una capa propia; la solapa, la tarjeta, la
+  luz y las migas también. Mientras dura, la lluvia de fondo baja su cadencia.
 */
+
+/* Hacia dónde salta y cae cada trozo (en % de su propio tamaño, así escala
+   con el sello) y cuánto gira. ex/ey: el salto inicial; x/y: dónde acaba. */
+const CAIDA = [
+  { ex: 10, ey: -12, x: 55, y: 230, r: 42, rx: 35, ry: -20 },
+  { ex: 14, ey: 2, x: 88, y: 265, r: 74, rx: -25, ry: 30 },
+  { ex: 2, ey: 12, x: 8, y: 295, r: -28, rx: 40, ry: 10 },
+  { ex: -12, ey: 6, x: -82, y: 255, r: -66, rx: -30, ry: -25 },
+  { ex: -10, ey: -10, x: -52, y: 220, r: -40, rx: 25, ry: 20 },
+];
 
 export function Sobre() {
   const { fase, despachar, sonar } = useVao();
@@ -52,14 +78,28 @@ export function Sobre() {
   const escena = useRef<HTMLDivElement>(null);
   const solapa = useRef<HTMLDivElement>(null);
   const tarjeta = useRef<HTMLDivElement>(null);
-  const lacre = useRef<SVGSVGElement>(null);
-  const polvo = useRef<HTMLDivElement>(null);
+  const lacre = useRef<HTMLDivElement>(null);
   const [desde, setDesde] = useState<DOMRect | null>(null);
 
   const alSoltarse = useCallback(() => despachar({ tipo: "hilo-suelto" }), [despachar]);
 
+  /* La precarga se hace cuando la clave YA apareció (su entrada dura ~1 s) y
+     el navegador está libre: interpretar ~440 KB de JavaScript a la vez que
+     una animación producía un tirón visible en móvil. */
   useEffect(() => {
-    if (fase === "clave") precargar();
+    if (fase !== "clave") return;
+    let idle = 0;
+    const espera = window.setTimeout(() => {
+      idle =
+        typeof window.requestIdleCallback === "function"
+          ? window.requestIdleCallback(precargar, { timeout: 2500 })
+          : window.setTimeout(precargar, 0);
+    }, 1200);
+    return () => {
+      window.clearTimeout(espera);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+    };
   }, [fase]);
 
   /* La apertura. */
@@ -69,70 +109,137 @@ export function Sobre() {
       setDesde(tarjeta.current?.getBoundingClientRect() ?? null);
       despachar({ tipo: "apertura-terminada" });
     };
-    sonar("lacre");
 
     if (reducido) {
+      sonar("lacre");
       const id = window.setTimeout(terminar, 350);
       return () => window.clearTimeout(id);
     }
 
-    const trozos = lacre.current?.querySelectorAll<SVGGElement>(".vao-lacre__trozo") ?? [];
-    const motas = polvo.current?.children ?? [];
+    const raiz = escena.current;
+    const sello = lacre.current;
+    if (!raiz || !sello) {
+      terminar();
+      return;
+    }
+    const q = <T extends Element>(sel: string) => Array.from(raiz.querySelectorAll<T>(sel));
+    const cuerpo = sello.querySelector<HTMLElement>(".vao-lacre__cuerpo");
+    const entero = sello.querySelector<SVGSVGElement>(".vao-lacre__entero");
+    const trozos = q<SVGSVGElement>(".vao-lacre__trozo");
+    const grietas = q<SVGPolylineElement>('.vao-grieta:not([data-grieta="0"]) polyline');
+    const destello = sello.querySelector<HTMLElement>(".vao-lacre__destello");
+    const halo = sello.querySelector<HTMLElement>(".vao-lacre__brillo");
+    const migas = q<HTMLElement>(".vao-lacre__migas i");
+    const luz = raiz.querySelector<HTMLElement>(".vao-escena__luz");
+    const sombraSolapa = raiz.querySelector<HTMLElement>(".vao-sobre__sombra-solapa");
+    const papel = q<Element>(".vao-sobre__capa, .vao-sobre__solapa, .vao-sobre__suelo, .vao-escena__luz");
+
     let cancelado = false;
     let ctx: { revert: () => void } | null = null;
-    /* Normalmente GSAP ya llegó (se precargó en la fase "clave"). */
+    cargaIntensa.entrar();
+
     void import("gsap").then(({ gsap }) => {
       if (cancelado) return;
       ctx = gsap.context(() => {
-      const tl = gsap.timeline({ onComplete: terminar });
-      const destinos = [
-        { x: -34, y: -16, rotation: -34 },
-        { x: 34, y: -10, rotation: 28 },
-        { x: 4, y: 38, rotation: 12 },
-      ];
-      trozos.forEach((t, i) => {
-        tl.to(t, { ...destinos[i], opacity: 0, duration: 0.9, ease: "power2.in", svgOrigin: "60 60" }, 0);
-      });
-      tl.fromTo(
-        motas,
-        { x: 0, y: 0, opacity: 1, scale: 1 },
-        {
-          x: () => gsap.utils.random(-90, 90),
-          y: () => gsap.utils.random(-80, 50),
-          opacity: 0,
-          scale: () => gsap.utils.random(0.3, 1),
-          duration: () => gsap.utils.random(0.8, 1.4),
-          ease: "power3.out",
-        },
-        0,
-      )
-        .to(escena.current, { "--destello": 1, duration: 0.18, ease: "power2.out" }, 0)
-        .to(escena.current, { "--destello": 0, duration: 1.4, ease: "power2.inOut" }, 0.2)
-        .to(
+        const r = gsap.utils.random;
+        const tl = gsap.timeline({ onComplete: terminar });
+
+        /* 0 · Tensión: el lacre tiembla un instante. */
+        if (cuerpo) {
+          tl.to(cuerpo, {
+            keyframes: [
+              { x: -1.3, rotation: -1.6, duration: 0.07 },
+              { x: 1.1, rotation: 1.3, duration: 0.07 },
+              { x: -0.7, rotation: -0.7, duration: 0.07 },
+              { x: 0, rotation: 0, duration: 0.07 },
+            ],
+            ease: "none",
+          }, 0);
+        }
+
+        /* 1 · Las grietas se propagan (trazos cortos, se pintan en 0,2 s). */
+        /* Como estilo y no como atributo: el CSS fija stroke-dashoffset y, en
+           SVG, una propiedad CSS gana a un atributo de presentación. */
+        tl.to(grietas, { strokeDashoffset: 0, duration: 0.16, stagger: 0.025, ease: "power1.in" }, 0.12);
+
+        /* 2 · Rotura. */
+        tl.call(() => sonar("lacre"), [], 0.3);
+        tl.set(entero, { opacity: 0 }, 0.32).set(trozos, { opacity: 1 }, 0.32);
+        /* Sin sello, no queda halo: se apaga con la rotura. */
+        if (halo) tl.to(halo, { opacity: 0, duration: 0.4, ease: "power1.out" }, 0.34);
+        if (destello) {
+          tl.fromTo(destello, { scale: 0.3, opacity: 0 }, { scale: 2.3, opacity: 1, duration: 0.16, ease: "power2.out" }, 0.32)
+            .to(destello, { opacity: 0, duration: 0.55, ease: "power1.out" }, 0.48);
+        }
+        if (luz) {
+          tl.to(luz, { opacity: 0.95, duration: 0.14, ease: "power2.out" }, 0.32)
+            .to(luz, { opacity: 0.12, duration: 1.3, ease: "power2.inOut" }, 0.5);
+        }
+
+        /* 3 · Los trozos: un salto hacia fuera y después caen con gravedad
+           (power2.in acelera, como algo que cae), girando en 3D. */
+        trozos.forEach((t, i) => {
+          const c = CAIDA[i];
+          tl.to(t, { xPercent: c.ex, yPercent: c.ey, rotation: c.r * 0.2, duration: 0.14, ease: "power2.out" }, 0.32)
+            .to(
+              t,
+              {
+                xPercent: c.x,
+                yPercent: c.y,
+                rotation: c.r,
+                rotationX: c.rx,
+                rotationY: c.ry,
+                duration: 0.95 + i * 0.05,
+                ease: "power2.in",
+              },
+              0.46,
+            )
+            .to(t, { opacity: 0, duration: 0.3, ease: "power1.in" }, 1.12 + i * 0.05);
+        });
+
+        /* Migas de cera: estallan y caen. */
+        tl.fromTo(
+          migas,
+          { x: 0, y: 0, opacity: 1, scale: () => r(0.5, 1.2) },
+          { x: () => r(-75, 75), y: () => r(-55, 5), duration: 0.32, ease: "power2.out" },
+          0.32,
+        )
+          .to(migas, { y: () => `+=${r(70, 150)}`, x: () => `+=${r(-15, 15)}`, duration: () => r(0.6, 0.9), ease: "power2.in" }, 0.64)
+          .to(migas, { opacity: 0, duration: 0.3 }, 1.15);
+
+        /* 4 · La solapa. */
+        if (sombraSolapa) tl.to(sombraSolapa, { opacity: 0, duration: 0.35, ease: "power1.out" }, 0.55);
+        let detras = false;
+        tl.to(
           solapa.current,
           {
             rotationX: 180,
             duration: 1.05,
             ease: "power2.inOut",
             onUpdate() {
-              /* Pasado el giro a la mitad, la solapa queda DETRÁS de la tarjeta. */
-              if (solapa.current) solapa.current.style.zIndex = this.progress() > 0.5 ? "1" : "";
+              /* Pasada la mitad del giro, la solapa queda DETRÁS de la tarjeta. */
+              const ahora = this.progress() > 0.5;
+              if (ahora !== detras && solapa.current) {
+                detras = ahora;
+                solapa.current.style.zIndex = ahora ? "1" : "";
+              }
             },
           },
-          0.3,
-        )
-        .to(tarjeta.current, { yPercent: -54, duration: 1.1, ease: "power3.out" }, 1.15)
-        /* El papel se retira hacia abajo y deja sola a la tarjeta, que en el
-           siguiente paso se convierte en la invitación. */
-        .to(
-          escena.current?.querySelectorAll(".vao-sobre__capa, .vao-sobre__solapa, .vao-escena__luz") ?? [],
-          { opacity: 0, y: 36, duration: 0.55, ease: "power2.in" },
-          2.05,
+          0.6,
         );
+
+        /* 5 · La tarjeta sube, ligeramente inclinada, y se endereza. */
+        tl.fromTo(tarjeta.current, { yPercent: 0, rotation: 0 }, { yPercent: -54, rotation: -0.9, duration: 1.1, ease: "power3.out" }, 1.35)
+          .to(tarjeta.current, { rotation: 0, duration: 0.6, ease: "power2.out" }, 2.05);
+
+        /* 6 · El papel se retira y deja sola a la tarjeta. */
+        tl.to(papel, { opacity: 0, y: 36, duration: 0.55, ease: "power2.in" }, 2.2);
       });
     });
+
     return () => {
       cancelado = true;
+      cargaIntensa.salir();
       ctx?.revert();
     };
   }, [fase, reducido, despachar, sonar]);
@@ -155,6 +262,7 @@ export function Sobre() {
         <div ref={escena} className="vao-escena" data-fase={fase}>
           <div className="vao-escena__luz" aria-hidden />
           <div className="vao-sobre">
+            <SobreSuelo />
             <SobreTrasera />
             <div ref={tarjeta} className="vao-tarjeta-sobre" aria-hidden>
               <span className="vao-tarjeta-sobre__sello vao-mono">XIII</span>
@@ -165,14 +273,20 @@ export function Sobre() {
               </span>
             </div>
             <SobreBolsillo />
+            <SobreSombraSolapa />
             <SobreSolapa ref={solapa} />
           </div>
 
           {fase === "sellado" && <Hilo alSoltarse={alSoltarse} />}
 
-          <div className="vao-lacre" style={{ left: pctX(NUDO.x), top: pctY(NUDO.y) }}>
-            <Lacre ref={lacre} className="vao-lacre__svg" />
-            <div ref={polvo} className="vao-lacre__polvo" aria-hidden>
+          <div ref={lacre} className="vao-lacre" style={{ left: pctX(NUDO.x), top: pctY(NUDO.y) }}>
+            <div className="vao-lacre__brillo" aria-hidden />
+            <div className="vao-lacre__cuerpo">
+              <LacreEntero />
+              <LacreTrozos />
+            </div>
+            <div className="vao-lacre__destello" aria-hidden />
+            <div className="vao-lacre__migas" aria-hidden>
               {Array.from({ length: 14 }, (_, i) => (
                 <i key={i} />
               ))}

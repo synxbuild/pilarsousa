@@ -152,6 +152,16 @@ El entorno (`production`/`test`) lo decide el servidor
 | TBT | 280–1 790 ms (muy variable entre pasadas) | — |
 | INP | No medido (requiere datos reales de uso) | ≤ 200 ms |
 
+**Fluidez de las animaciones (Safari iOS).** Todo lo que se mueve anima solo
+`transform` y `opacity` (sin filtros, sin `backdrop-filter`, sin variables CSS
+por cuadro, sin `box-shadow` ni `background-position` animados); el grano del
+papel es un patrón fijo, no `feTurbulence`; el hilo va en tres capas y dibuja
+una vez por cuadro; cada trozo del lacre es su propia capa; la lluvia baja a
+~8 fps mientras se tira o se abre el sobre (`ui/carga.ts`). Medido con CPU 4×
+más lenta (emulación): fotogramas lentos al tirar del hilo **22 → 2**, p95
+**35 → 7 ms**; en la apertura p95 **28 → 14 ms**. Sin tareas largas durante el
+arrastre. **No medido en un iPhone real.**
+
 Ya optimizado en la landing: la invitación (con react-phone-number-input,
 ~440 KB) y GSAP se cargan bajo demanda al soltar el hilo; la lluvia arranca en
 reposo y sin `shadowBlur`; el logo no empieza con opacidad 0 (era invisible

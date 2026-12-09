@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 
 /*
   Lluvia de código de fondo, con la pista dorada de la clave.
@@ -81,7 +82,9 @@ export function LluviaVao() {
     let proximaPista = performance.now() + 2600;
 
     const medir = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      /* Resolución: 1,5× en móvil (en un iPhone a 3× el lienzo pesaría 4 veces
+         más sin que se note: es una textura de fondo), 2× en escritorio. */
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
       /* Se mide el propio canvas (100lvh por CSS), no innerHeight: el alto
          "grande" del viewport no cambia cuando la barra de direcciones del
          móvil aparece o se esconde, así que los glifos no se estiran. */
@@ -243,7 +246,9 @@ export function LluviaVao() {
     const bucle = (t: number) => {
       if (!corriendo) return;
       raf = requestAnimationFrame(bucle);
-      if (t - ultimo < 1000 / FPS) return;
+      /* Mientras se tira del hilo o se abre el sobre, la lluvia baja a ~8 fps:
+         sigue viva, pero deja la CPU/GPU para lo que se está mirando. */
+      if (t - ultimo < (cargaIntensa.activa ? 125 : 1000 / FPS)) return;
       ultimo = t;
       cuadro(t);
     };
