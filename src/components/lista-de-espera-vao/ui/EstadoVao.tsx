@@ -79,8 +79,9 @@ export function useVao(): Contexto {
 
    navigator.locks serializa la petición entre pestañas del mismo navegador: si
    se abren dos a la vez sin cookie, la segunda espera a que la primera la
-   reciba y llega ya identificada, en vez de pedir otro número. Donde no existe
-   (navegadores antiguos) se pide igual; el peor caso es un número de más. */
+   reciba y llega ya identificada, en vez de crear otra visita. Donde no existe
+   (navegadores antiguos) se pide igual; el peor caso es una visita adicional,
+   sin consumir ningún número de invitación. */
 function registrarLlegada() {
   const parametros = new URLSearchParams(window.location.search);
   const utm: Record<string, string> = {};

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { entornoVao } from "@/components/lista-de-espera-vao/servidor/entorno";
 
 /*
   Utilidades de las tres rutas de la API de la lista de espera VAO:
@@ -19,7 +20,8 @@ import { cookies } from "next/headers";
    navegador interno de Instagram o WhatsApp cuenta como otro—) es una llegada
    nueva. */
 
-const COOKIE = "vao_llegada";
+// Una visita de test no puede reutilizarse como identidad de producción.
+const nombreCookie = () => `vao_llegada_${entornoVao()}`;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const UN_ANIO = 60 * 60 * 24 * 365;
 
@@ -32,7 +34,7 @@ export function hashToken(token: string): string {
 /** Lee la identidad de la cookie o crea una nueva (sin guardarla todavía). */
 export async function leerIdentidad(): Promise<Identidad> {
   const almacen = await cookies();
-  const actual = almacen.get(COOKIE)?.value;
+  const actual = almacen.get(nombreCookie())?.value;
   if (actual && TOKEN.test(actual)) {
     return { token: actual, hash: hashToken(actual), nueva: false };
   }
@@ -58,7 +60,7 @@ function esHttps(peticion: Request): boolean {
  */
 export async function guardarIdentidad(identidad: Identidad, peticion: Request): Promise<void> {
   if (!identidad.nueva) return;
-  (await cookies()).set(COOKIE, identidad.token, {
+  (await cookies()).set(nombreCookie(), identidad.token, {
     httpOnly: true,
     sameSite: "lax",
     secure: esHttps(peticion),
@@ -83,8 +85,8 @@ export function esMismoOrigen(peticion: Request): boolean {
 /* ── Límite de frecuencia ────────────────────────────────────────────────────
    En memoria y por instancia del servidor: frena repeticiones y scripts
    simples, no un ataque distribuido (para eso haría falta el Firewall de
-   Vercel). La integridad real la garantiza la base: un mismo navegador nunca
-   obtiene dos números ni dos registros, por muchas veces que llame. */
+   Vercel). La integridad real la garantiza la base: un email no puede tener dos
+   registros en el mismo entorno y cada alta guardada recibe un número único. */
 type Cubo = { n: number; desde: number };
 const cubos = new Map<string, Cubo>();
 

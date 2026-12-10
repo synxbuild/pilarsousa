@@ -3,11 +3,11 @@
   { nombre, email, whatsapp, porQueAhora, web }   (web = trampa para bots)
 
   Vuelve a validar todo con las mismas reglas que el navegador y guarda el
-  registro con vao_waitlist_register. El número de invitación sale de la base
-  (la posición de LLEGADA del visitante); el navegador no puede proponer uno.
+  registro con vao_waitlist_register_v2. La base asigna el número al guardar
+  cada registro, por orden de inscripción; el navegador no puede proponer uno.
 
   Respuestas:
-    200 { ok: true, codigo }            registrado (o ya lo estaba: mismo número)
+    200 { ok: true, codigo }            registro nuevo guardado en la base
     409 { ok: false, motivo: "email" }  ese email ya está en la lista
     400 { ok: false, motivo: "datos", campos }
     403 { ok: false, motivo: "bloqueado" }   no abrió el sobre
@@ -69,7 +69,6 @@ export async function POST(peticion: Request) {
     const { estado, codigo } = await base.registrar(identidad.hash, datos);
     switch (estado) {
       case "created":
-      case "already_registered":
         return responder({ ok: true, codigo });
       case "email_taken":
         return responder({ ok: false, motivo: "email" }, 409);

@@ -1,11 +1,10 @@
 /*
   POST /api/lista-de-espera-vao/llegada
 
-  Registra la llegada del visitante y le asigna su número (posición de
-  llegada) la PRIMERA vez. Las siguientes devuelven el mismo: el número va
-  ligado a la cookie httpOnly, no a la petición.
+  Registra la visita anónima ligada a la cookie httpOnly. La posición de
+  llegada queda como dato interno de la visita; no reserva una invitación.
 
-  NO devuelve el número: solo se muestra tras un registro confirmado.
+  El código VAO se asigna al guardar el registro y solo lo devuelve /registro.
 */
 import { baseVao, type Utm } from "@/components/lista-de-espera-vao/servidor/base";
 import { entornoVao } from "@/components/lista-de-espera-vao/servidor/entorno";

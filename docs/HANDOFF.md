@@ -34,7 +34,7 @@ se borran las anteriores.
 | Clave | La fecha 13 de marzo escrita de cualquier forma: `1303`, `13-03`, `13 03`, `13·03`, `13/03`, `13.03`, `13:03`, `13,03`, `13-3`, `13/3`, `133`, `13 de marzo`, `13 marzo`, `13 mar`, `marzo 13`… (detalle en `servidor/clave.ts`) |
 | Lacre | `XIII` |
 | Frase de filtro | Incluida, pequeña, entre el sobre y la invitación |
-| Email ya registrado desde otro navegador | No se crea nada ni se muestra número: «Ese email ya está en la lista.» |
+| Email ya registrado, desde cualquier navegador | No se crea nada ni se muestra número: «Ese email ya está en la lista.» |
 | Sonido | Incluido, apagado por defecto, para valorarlo |
 | Cuenta atrás | 13/03/**2027** a las **19:00 de Madrid** (provisional, puede cambiar: `config.ts`). Al llegar a cero: **pendiente** (se queda en 00) |
 | Privacidad / consentimiento | Fuera por ahora. **Bloquea el lanzamiento con registros reales** |
@@ -88,30 +88,72 @@ componentes de React. El lockfile solo cambia en esa declaración.
 
 ### Supabase
 
-SQL ejecutado y verificado por Bruno el 9/12/2026 (las 12 comprobaciones de
+SQL inicial ejecutado y verificado por Bruno el 9/12/2026 (las 12 comprobaciones de
 `docs/lista-de-espera-vao-verificacion.sql` correctas). El script está en
 `docs/lista-de-espera-vao.sql` (idempotente; no se debe cambiar sin una
 migración aparte y autorizada).
 
+**Corrección del 10/12/2026, SQL aplicado:** Bruno ejecutó
+`docs/lista-de-espera-vao-registros-v2.sql` desde el SQL Editor del proyecto
+`omqgkvgzxnhmxrpjdryj` y confirmó que probó el registro y funciona. La captura
+del resultado de la migración mostraba ambos contadores en cero antes de esa
+prueba. El código de la aplicación usa ahora `_register_v2`, con entorno explícito.
+Para una base nueva, ejecutar primero el SQL inicial y después esta migración.
+No volver a ejecutar únicamente el inicial: restauraría la función antigua.
+
+El fallo anterior devolvía `already_registered` con el primer código de la
+visita, aunque se enviara un email distinto, y no guardaba esos nuevos datos.
+La corrección elimina esa devolución y la restricción de un registro por visita.
+No se pueden recuperar los emails que el sistema anterior no llegó a insertar.
+
 | Objeto | Para qué |
 | --- | --- |
 | `vao_waitlist_visits` | Una fila por navegador: número de llegada, hash del identificador, `unlocked_at`, UTM de la primera llegada |
-| `vao_waitlist_registrations` | Registros: nombre, email, WhatsApp E.164, "¿Por qué ahora?", `invitation_code` (`VAO · 0412`) |
-| `vao_waitlist_position_production_seq` / `_test_seq` | Contadores atómicos separados: las pruebas no consumen números reales |
-| `vao_waitlist_arrive` / `_unlock` / `_register` | Únicas puertas de entrada; solo las ejecuta `service_role` |
+| `vao_waitlist_registrations` | Una fila por inscripción: datos, `registration_position` e `invitation_code` (`VAO · 0412`). `arrival_position` conserva la referencia a la visita |
+| `vao_waitlist_registration_counters` | Último número de inscripción por entorno; se actualiza en la misma transacción que el registro |
+| `vao_waitlist_position_production_seq` / `_test_seq` | Solo cuentan visitas; no asignan invitaciones |
+| `vao_waitlist_arrive` / `_unlock` / `_register_v2` | Entradas desde el servidor; solo las ejecuta `service_role`. `_register` queda como wrapper compatible durante el despliegue |
 
-- **Número = orden de llegada**, no de registro. Lo asigna la base la primera
-  vez que un navegador entra (`POST /api/lista-de-espera-vao/llegada`). Puede
-  haber huecos (quien no se registra conserva su número).
-- **Identidad anónima:** cookie `vao_llegada` httpOnly (1 año, solo para
+- **Número = orden de inscripción completada.** El trigger de INSERT asigna
+  `registration_position` y `invitation_code`; las visitas sin alta no consumen
+  números. Emails repetidos, errores y transacciones canceladas tampoco. El
+  registro 100 recibe `VAO · 0100`; las cinco cifras no se recortan. El contador
+  bloquea su fila por entorno para serializar altas concurrentes.
+- **Datos existentes:** se conservan las filas y sus códigos. El siguiente alta
+  continúa desde el mayor número ya asignado; la migración es repetible y no
+  reinicia el contador ni renumera registros anteriores.
+- **Emails:** únicos por entorno, normalizados con `lower(btrim(email))`, también
+  dentro de la misma visita. Otro email desde el mismo navegador crea otra fila.
+  La API responde 200 solo a `created` y 409 a duplicados. Comprueba el formato
+  del email, no la existencia ni la titularidad del buzón; no envía confirmaciones.
+- **Identidad anónima:** cookies `vao_llegada_production` / `vao_llegada_test`
+  httpOnly (1 año, solo para
   `/api/lista-de-espera-vao`); a la base llega su SHA-256. Las pestañas
   simultáneas se serializan con `navigator.locks`. Incógnito, cookies borradas,
   otro dispositivo u otro navegador (incluido el navegador interno de Instagram
-  o WhatsApp frente a Safari/Chrome) = llegada nueva.
+  o WhatsApp frente a Safari/Chrome) = visita nueva, sin reservar invitación.
+  La cookie antigua se ignora para no reutilizar visitas de test en producción;
+  `_register_v2` comprueba además el entorno de la visita.
 - **Seguridad:** RLS sin policies; `anon` y `authenticated` sin permisos;
-  `service_role` solo SELECT/INSERT (no borra ni modifica registros, ni la
-  posición de una llegada). El registro exige haber resuelto la clave en el
-  servidor (`unlocked_at`).
+  `service_role` solo SELECT/INSERT en registros, UPDATE de `last_position` en
+  contadores y de `last_seen_at`/`unlocked_at` en visitas. No borra ni edita altas
+  existentes. El registro exige haber resuelto la clave en el servidor
+  (`unlocked_at`). Funciones SECURITY INVOKER y `search_path` vacío.
+
+Prueba reproducible: `npm run test:vao-db`, PostgreSQL aislado en memoria
+(PGlite, dependencia solo de desarrollo). Reproduce el error original, migra la
+misma base y comprueba conservación de datos, altas 0002/0003/0100, duplicados,
+rollback del contador, entornos, permisos y repetición de la migración. No usa
+credenciales ni escribe en Supabase. La ejecución en el panel y la prueba real
+fueron confirmadas por Bruno después de estas comprobaciones.
+
+Prueba de integración: tras `npm run build`, `npm run test:vao-api` levanta el
+servidor de producción de Next contra ese PostgreSQL aislado mediante un
+adaptador HTTP de RPC. Las 16 peticiones comprueban códigos 0001 a 0004, filas
+persistidas, cookie de producción, duplicados 409, bloqueo sin clave/identidad,
+datos inválidos y rechazo de respuestas SQL incoherentes. El cliente real de
+Supabase y las rutas de Next se ejecutan sin simular `BaseVao`. Build, TypeScript
+y lint de los archivos modificados correctos el 10/12/2026.
 
 ### Variables de entorno
 
