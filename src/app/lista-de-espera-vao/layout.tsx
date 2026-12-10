@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./lista-de-espera-vao.css";
 
 /*
@@ -28,10 +29,14 @@ import "./lista-de-espera-vao.css";
   de sumarse a globals.css, que se descarga en todas.
 */
 
-const interTight = Inter_Tight({
+/* Copia local de Inter Tight (Google Fonts, latin, pesos 300–600).
+   Evita el fallo de Turbopack con las URL /l/font?kit= que Google devuelve
+   en algunos builds. Fuente y licencia: public/fonts/Inter_Tight/. */
+const interTight = localFont({
+  src: "../../../public/fonts/Inter_Tight/InterTight-latin-variable.woff2",
   variable: "--font-inter-tight",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: "300 600",
+  style: "normal",
   display: "swap",
 });
 
