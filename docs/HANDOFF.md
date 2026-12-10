@@ -7,9 +7,12 @@ se borran las anteriores.
 
 ## Lista de espera VAO
 
-> **Estado: landing implementada y probada en local (PROMPT 2).** Sin publicar:
-> rama `lista-de-espera-vao`, `noindex`, sin tracking, y llegadas/registros al
-> contador de **prueba** de Supabase (`ENVIO_REAL_ACTIVO = false`).
+> **Estado: PUBLICADA el 10/12/2026** en la raíz de `lp.pilarsousa.es` (y en
+> `/lista-de-espera-3`, `/lista-de-espera-3.0`), con contador **real** de Supabase
+> (`ENVIO_REAL_ACTIVO = true`) y tracking activo. Sigue con `noindex` (no se
+> decidió indexarla). Aviso de privacidad del formulario **oculto** hasta tener
+> los datos del titular (`src/lib/legal.ts`); `/privacidad` existe pero no está
+> enlazada.
 
 ### Datos del proyecto
 
@@ -33,7 +36,7 @@ se borran las anteriores.
 | Frase de filtro | Incluida, pequeña, entre el sobre y la invitación |
 | Email ya registrado desde otro navegador | No se crea nada ni se muestra número: «Ese email ya está en la lista.» |
 | Sonido | Incluido, apagado por defecto, para valorarlo |
-| Cuenta atrás | 13/03/**2027**. Hora **pendiente** (provisional 00:00 Madrid). Al llegar a cero: **pendiente** (se queda en 00) |
+| Cuenta atrás | 13/03/**2027** a las **19:00 de Madrid** (provisional, puede cambiar: `config.ts`). Al llegar a cero: **pendiente** (se queda en 00) |
 | Privacidad / consentimiento | Fuera por ahora. **Bloquea el lanzamiento con registros reales** |
 | Canal de aviso, exalumnos, "Eres la persona n.º…" | Fuera (pendientes del brief). Solo se muestra `VAO · 0412` |
 
@@ -192,17 +195,28 @@ hacerlo en el preview.
 
 ### Lanzamiento (todo con autorización explícita, en el mismo cambio)
 
-1. Resolver privacidad (texto + política) y, si hace falta, guardar
-   `privacy_accepted_at` / `privacy_version` (las columnas ya existen).
-2. Fijar la hora del 13/03 en `config.ts` (y qué pasa al llegar a cero).
-3. `ENVIO_REAL_ACTIVO = true` en `config.ts`.
-4. Quitar `/lista-de-espera-vao` de `src/lib/rutas-sin-tracking.ts`.
-5. Quitar el `noindex` del layout si debe indexarse.
-6. ✅ Hecho en la rama: `next.config.ts`, la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
+1. Privacidad: ✅ frase bajo el formulario («Al registrarte aceptas la política
+   de privacidad.», enlace a `/privacidad` en otra pestaña) y página
+   `/privacidad` (aviso legal, privacidad y cookies). Cada registro guarda
+   `privacy_accepted_at` y `privacy_version` (`src/lib/legal.ts`).
+   ⏸ **La frase está OCULTA** (decisión de Bruno, 10/12/2026) hasta tener los
+   datos del titular: aparece sola al rellenarlos, y mientras no se ve no se
+   guarda la aceptación.
+   ⏳ **Falta rellenar los datos del titular** en `src/lib/legal.ts` (nombre o
+   razón social, NIF, domicilio, email): hoy salen como «[Pendiente: …]» y la
+   página no se indexa. Conviene que lo revise quien lleve lo legal.
+   ⚠️ **Banner de cookies:** el layout raíz carga GTM, Meta Pixel y Clarity en
+   todas las rutas sin pedir consentimiento; en España esas cookies lo exigen
+   (LSSI-CE, art. 22.2). Afecta a todo el sitio, no solo a esta landing.
+2. Hora del 13/03: ✅ provisional a las 19:00 de Madrid (`config.ts`). ⏳ Qué pasa al llegar a cero.
+3. ✅ `ENVIO_REAL_ACTIVO = true` en `config.ts` (10/12/2026).
+4. ✅ Quitada de `src/lib/rutas-sin-tracking.ts` (10/12/2026).
+5. ⏳ Quitar el `noindex` del layout si debe indexarse (sin decidir).
+6. ✅ `next.config.ts`, la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
    a `/lista-de-espera-vao`; `/lista-de-espera-3` y `/lista-de-espera-3.0` (y sus
    `/gracias`) también llevan a `/lista-de-espera-vao`.
-7. Comprobar `SUPABASE_SERVICE_ROLE_KEY` en Vercel Production.
-8. Merge a `master` → deploy.
+7. ✅ `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_URL` existen en Vercel Production (desde el 24/7). Falta confirmar que apuntan al mismo proyecto de Supabase donde se ejecutó el SQL. Solo están en Production: un preview de la rama no tendrá base (añadirlas a Preview si se quiere probar ahí).
+8. ✅ Merge a `master` → deploy (10/12/2026).
 
 ### Pendiente
 

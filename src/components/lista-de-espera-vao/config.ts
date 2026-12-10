@@ -24,18 +24,19 @@ export const LEAD_SOURCE = "lista-de-espera-vao";
  * PRUEBA de Supabase (environment = 'test'), también en producción. Así nada
  * de lo que se haga antes del lanzamiento consume números de la lista real.
  *
- * Se pasa a `true` solo con autorización, el día del lanzamiento y con la
- * privacidad resuelta. Aun en `true`, fuera de Vercel Production se sigue
- * usando el contador de prueba (ver servidor/entorno.ts).
+ * ✅ ENCENDIDO el 10/12/2026 con autorización de Bruno, al publicar la landing
+ * en la raíz de lp.pilarsousa.es: en Vercel Production, llegadas y registros
+ * van al contador REAL. Fuera de Vercel Production (local, previews) se sigue
+ * usando el de prueba (ver servidor/entorno.ts).
  */
-export const ENVIO_REAL_ACTIVO = false;
+export const ENVIO_REAL_ACTIVO = true;
 
 /* ── Cuenta atrás ─────────────────────────────────────────────────────────── */
 
 /**
- * ⚠️ HORA PROVISIONAL. El año (2027) está confirmado; la hora NO. Hasta que se
- * decida, apunta a las 00:00 de Madrid. Cambiar la hora es cambiar este objeto:
- * nada más en el código depende de ella.
+ * ⚠️ HORA PROVISIONAL. El año (2027) está confirmado; la hora todavía puede
+ * cambiar. Por ahora, las 19:00 de Madrid (indicado por Bruno el 10/12/2026).
+ * Cambiar la hora es cambiar este objeto: nada más en el código depende de ella.
  *
  * Está en hora de Madrid; el desfase se calcula con Intl (ver cuentaAtras.ts),
  * así que el cambio de horario no lo rompe.
@@ -44,7 +45,7 @@ export const FECHA_EVENTO = {
   year: 2027,
   month: 3,
   day: 13,
-  hour: 0,
+  hour: 19,
   minute: 0,
   provisional: true,
 } as const;

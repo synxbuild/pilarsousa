@@ -5,19 +5,15 @@ import "./lista-de-espera-vao.css";
 /*
   Lista de espera VAO — servida en /lista-de-espera-vao.
 
-  ⚠️ EN DESARROLLO (rama lista-de-espera-vao). Landing NUEVA y separada: no es
-  /volver-al-origen (la lista de espera de la tercera edición) ni
-  /lista-de-espera (el borrador del rediseño). En esta rama ya es el destino
-  de la raíz de lp.pilarsousa.es (next.config.ts): no llevar a master sin
-  revertir antes lo de abajo.
+  PUBLICADA el 10/12/2026 en la raíz de lp.pilarsousa.es (rewrite en
+  next.config.ts). Landing separada: no es /volver-al-origen (la lista de
+  espera de la tercera edición) ni /lista-de-espera (el borrador del rediseño).
 
-  Mientras esté en desarrollo:
-  · noindex, nofollow (abajo);
-  · sin tracking: está en src/lib/rutas-sin-tracking.ts;
-  · llegadas y registros al contador de PRUEBA: ENVIO_REAL_ACTIVO en
-    src/components/lista-de-espera-vao/config.ts.
-  Las tres cosas se revierten a la vez, con autorización, el día del
-  lanzamiento (ver docs/HANDOFF.md, "Lista de espera VAO").
+  Estado al publicar (ver docs/HANDOFF.md, "Lista de espera VAO"):
+  · contador REAL (ENVIO_REAL_ACTIVO en config.ts) y tracking activo;
+  · noindex, nofollow todavía (abajo): no se decidió indexarla;
+  · aviso de privacidad oculto hasta tener los datos del titular
+    (src/lib/legal.ts).
 
   ── FUENTES ──
   Las del brief:
@@ -50,7 +46,16 @@ export const metadata: Metadata = {
   /* El favicon NO se declara aquí: un `icons` en este layout reemplazaría
      enteros los de la raíz de app/ (también el de iOS y el de Android). */
   robots: { index: false, follow: false },
-  title: "Lista de espera VAO (en preparación) | Pilar Sousa",
+  title: "Lista de espera VAO | Pilar Sousa",
+  /* El copy aprobado del sobre: es lo que muestra la vista previa al compartir
+     el enlace (WhatsApp, Instagram). */
+  description: "Hay algo que todavía no podemos contarte. Pero puedes ser de las primeras personas en recibirlo.",
+  openGraph: {
+    title: "Lista de espera VAO | Pilar Sousa",
+    description: "Hay algo que todavía no podemos contarte. Pero puedes ser de las primeras personas en recibirlo.",
+    type: "website",
+    locale: "es_ES",
+  },
 };
 
 /* La barra del navegador del móvil (y de los navegadores de Instagram y

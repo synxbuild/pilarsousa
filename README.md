@@ -83,8 +83,8 @@ página.
 - **`/` con `Host: lp.pilarsousa.es` → `/lista-de-espera-vao`** (antes
   `/volver-al-origen`). Es lo que hace que el dominio de pauta sirva la lista
   de espera en su raíz. Condicionado por host: en cualquier otro dominio, `/`
-  sigue siendo la landing de venta. Antes de llevarlo a `master`, el resto del
-  lanzamiento de VAO (tracking, envío real, noindex: ver `docs/HANDOFF.md`).
+  sigue siendo la landing de venta. Publicado el 10/12/2026 (contador real y
+  tracking activos: ver `docs/HANDOFF.md`).
 - **`/lista-de-espera-3.0` y `/lista-de-espera-3` → `/lista-de-espera-vao`** (y sus
   `/gracias`, que también llevan a la landing: VAO no tiene página de gracias).
   Antes llevaban a `/volver-al-origen`. Sin condición de host.

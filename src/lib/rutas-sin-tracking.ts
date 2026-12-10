@@ -15,8 +15,9 @@
   como excluida y el navegador como "/": el tracking aparecerá a medias.
 */
 export const RUTAS_SIN_TRACKING: readonly string[] = [
-  /* Lista de espera VAO — en desarrollo (rama lista-de-espera-vao). */
-  "/lista-de-espera-vao",
+  /* Vacía. /lista-de-espera-vao salió de aquí el 10/12/2026, al publicarse en
+     la raíz de lp.pilarsousa.es (con el rewrite, seguir excluida dejaba el
+     tracking a medias). */
 ];
 
 export function esRutaSinTracking(ruta: string | null): boolean {

@@ -68,11 +68,9 @@ const nextConfig: NextConfig = {
          (la lista de espera de la tercera edición), que sigue publicada en su
          ruta y en los slugs /lista-de-espera-3* de abajo.
 
-         ⚠️ Antes de llevar esto a master, el resto del lanzamiento de VAO
-         (docs/HANDOFF.md, "Lanzamiento"): quitarla de rutas-sin-tracking.ts
-         —con el rewrite, el servidor la vería excluida y el navegador como
-         "/", y el tracking quedaría a medias—, ENVIO_REAL_ACTIVO = true (si no,
-         los registros van al contador de prueba) y el noindex del layout.
+         Publicado el 10/12/2026 junto con el resto del lanzamiento de VAO:
+         contador real (ENVIO_REAL_ACTIVO) y tracking activo (ya no está en
+         rutas-sin-tracking.ts; con el rewrite, excluida, se mediría a medias).
 
          Es un rewrite y no un redirect: la URL sigue siendo lp.pilarsousa.es/ y
          el visitante nunca ve /lista-de-espera-vao. Con un redirect la barra de
