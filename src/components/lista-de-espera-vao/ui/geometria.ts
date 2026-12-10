@@ -13,7 +13,7 @@ export const SOBRE_ALTO = 280;
 export const NUDO = { x: 200, y: 150 } as const;
 
 /** Donde descansa el tirador al final del cabo que cuelga. */
-export const REPOSO = { x: 214, y: 356 } as const;
+export const REPOSO = { x: 214, y: 326 } as const;
 
 /** Puntadas, en el orden en que saltan: primero las de fuera, la última junto al nudo. */
 export const PUNTADAS_XY = [

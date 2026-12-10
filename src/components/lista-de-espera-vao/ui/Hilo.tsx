@@ -45,8 +45,8 @@ import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks
 
 type Props = { alSoltarse: () => void };
 
-const L_MAX = 64; // desplazamiento visual máximo de la cuenta (unidades viewBox)
-const RITMO_TECLADO = 0.55; // segundos por puntada con la barra espaciadora
+const L_MAX = 44; // desplazamiento visual máximo de la cuenta (unidades viewBox)
+const RITMO_TECLADO = 0.3; // segundos por puntada con la barra espaciadora
 
 /* Los cuatro tramos van del borde al nudo (así se recogen HACIA el nudo).
    Tensos son rectos; cuando su puntada salta, se aflojan en una leve comba. */
@@ -102,7 +102,7 @@ export function Hilo({ alSoltarse }: Props) {
     dedo: { x: 0, y: 0 },
     pendiente: false,
     escala: 1, // px por unidad de viewBox
-    paso: 24, // px por puntada (se recalcula al empezar cada gesto)
+    paso: 15, // px por puntada (se recalcula al empezar cada gesto)
     raf: 0,
     ultimo: 0,
     terminado: false,
@@ -119,8 +119,8 @@ export function Hilo({ alSoltarse }: Props) {
     s.lacre = escena.querySelector<HTMLElement>(".vao-lacre__cuerpo");
     s.lacreBrillo = escena.querySelector<HTMLElement>(".vao-lacre__brillo");
     s.escala = escena.clientWidth / ESCENA.ancho;
-    /* ~24 px por puntada en un móvil (~120 px las cinco), 34 px como mucho. */
-    s.paso = Math.min(34, Math.max(20, escena.clientHeight * 0.065));
+    /* Tirón moderado: 60–90 px para las cinco puntadas, según la pantalla. */
+    s.paso = Math.min(18, Math.max(12, escena.clientHeight * 0.04));
   }, []);
 
   /* ── Dibujar (una vez por cuadro como mucho) ─────────────────────────────── */
@@ -183,7 +183,7 @@ export function Hilo({ alSoltarse }: Props) {
     cancelAnimationFrame(s.raf);
     setSuelto(true);
     setAviso(SOBRE.hiloSueltoSr);
-    window.setTimeout(alSoltarse, reducido ? 250 : 1100);
+    window.setTimeout(alSoltarse, reducido ? 150 : 650);
   }, [alSoltarse, reducido]);
 
   /** Avanza el gesto `d` px en la dirección dada y hace saltar lo que toque. */
