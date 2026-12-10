@@ -46,6 +46,15 @@ const jetbrainsMono = localFont({
   display: "swap",
 });
 
+/* Miniatura del inicio para WhatsApp y otras vistas previas de enlaces. */
+const imagenParaCompartir = {
+  url: "https://lp.pilarsousa.es/lista-de-espera-vao/preview-inicio-v1.png",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "Volver al Origen se está reiniciando…",
+};
+
 export const metadata: Metadata = {
   /* El favicon NO se declara aquí: un `icons` en este layout reemplazaría
      enteros los de la raíz de app/ (también el de iOS y el de Android). */
@@ -59,6 +68,13 @@ export const metadata: Metadata = {
     description: "Hay algo que todavía no podemos contarte. Pero puedes ser de las primeras personas en recibirlo.",
     type: "website",
     locale: "es_ES",
+    images: [imagenParaCompartir],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lista de espera VAO | Pilar Sousa",
+    description: "Hay algo que todavía no podemos contarte. Pero puedes ser de las primeras personas en recibirlo.",
+    images: [{ url: imagenParaCompartir.url, alt: imagenParaCompartir.alt }],
   },
 };
 
