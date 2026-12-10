@@ -63,11 +63,19 @@ const nextConfig: NextConfig = {
           destination: "/neurometafisica-v1/gracias",
         },
 
-      /* En el dominio de pauta la raíz sirve la landing de LISTA DE ESPERA de
-         la tercera edición, no la de venta.
+      /* En el dominio de pauta la raíz sirve la LISTA DE ESPERA VAO
+         (/lista-de-espera-vao), no la de venta. Antes servía /volver-al-origen
+         (la lista de espera de la tercera edición), que sigue publicada en su
+         ruta y en los slugs /lista-de-espera-3* de abajo.
+
+         ⚠️ Antes de llevar esto a master, el resto del lanzamiento de VAO
+         (docs/HANDOFF.md, "Lanzamiento"): quitarla de rutas-sin-tracking.ts
+         —con el rewrite, el servidor la vería excluida y el navegador como
+         "/", y el tracking quedaría a medias—, ENVIO_REAL_ACTIVO = true (si no,
+         los registros van al contador de prueba) y el noindex del layout.
 
          Es un rewrite y no un redirect: la URL sigue siendo lp.pilarsousa.es/ y
-         el visitante nunca ve /volver-al-origen. Con un redirect la barra de
+         el visitante nunca ve /lista-de-espera-vao. Con un redirect la barra de
          direcciones cambiaría y las URL de la pauta dejarían de coincidir con
          lo que se comparte.
 
@@ -76,7 +84,7 @@ const nextConfig: NextConfig = {
         {
           source: "/",
           has: [{ type: "host", value: "lp.pilarsousa.es" }],
-          destination: "/volver-al-origen",
+          destination: "/lista-de-espera-vao",
         },
 
         /* La misma landing, además, bajo un slug con nombre.

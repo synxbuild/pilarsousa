@@ -6,8 +6,10 @@ import "./lista-de-espera-vao.css";
   Lista de espera VAO — servida en /lista-de-espera-vao.
 
   ⚠️ EN DESARROLLO (rama lista-de-espera-vao). Landing NUEVA y separada: no es
-  /volver-al-origen (la lista de espera publicada, destino de la raíz de
-  lp.pilarsousa.es) ni /lista-de-espera (el borrador del rediseño).
+  /volver-al-origen (la lista de espera de la tercera edición) ni
+  /lista-de-espera (el borrador del rediseño). En esta rama ya es el destino
+  de la raíz de lp.pilarsousa.es (next.config.ts): no llevar a master sin
+  revertir antes lo de abajo.
 
   Mientras esté en desarrollo:
   · noindex, nofollow (abajo);

@@ -18,7 +18,7 @@ se borran las anteriores.
 | Cliente / marca | Pilar Sousa · Volver al Origen |
 | Landing | Lista de espera VAO — un ritual en cinco momentos |
 | Ruta interna | `/lista-de-espera-vao` |
-| URL pública final | Pendiente. El plan es la raíz de `lp.pilarsousa.es` (ver "Lanzamiento") |
+| URL pública final | La raíz de `lp.pilarsousa.es` (rewrite ya hecho en esta rama, `next.config.ts`). No llega a producción hasta el merge a `master`, que exige antes el resto del "Lanzamiento" |
 | Brief | «Brief landing · Lista de espera VAO (13·03)» (Pilar, 4/12/2026) + PROMPT 2 |
 | Repositorio / ramas | `synxbuild/pilarsousa` · base `master` · trabajo en `lista-de-espera-vao` |
 | Vercel | Bloqueado: la cuenta `bruurog02-1817` no ve el proyecto `pilarsousa` |
@@ -198,7 +198,7 @@ hacerlo en el preview.
 3. `ENVIO_REAL_ACTIVO = true` en `config.ts`.
 4. Quitar `/lista-de-espera-vao` de `src/lib/rutas-sin-tracking.ts`.
 5. Quitar el `noindex` del layout si debe indexarse.
-6. `next.config.ts`: la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
+6. ✅ Hecho en la rama: `next.config.ts`, la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
    a `/lista-de-espera-vao` (y decidir qué hacer con `/lista-de-espera-3*`).
 7. Comprobar `SUPABASE_SERVICE_ROLE_KEY` en Vercel Production.
 8. Merge a `master` → deploy.
@@ -207,7 +207,7 @@ hacerlo en el preview.
 
 | Tarea | Estado |
 | --- | --- |
-| Push de la rama | ⏳ Pendiente de autorización |
+| Push de la rama | ✅ `origin/lista-de-espera-vao` |
 | Acceso al proyecto de Vercel / preview | 🚫 Bloqueado |
 | Prueba en iPhone/Android reales e in-app (Instagram, WhatsApp) | ⏳ En el preview |
 | Revisión del sonido | ⏳ Bruno / Pilar |

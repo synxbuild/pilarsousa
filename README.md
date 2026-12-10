@@ -79,9 +79,11 @@ Los **rewrites van en `beforeFiles`**, no en la lista suelta que devuelve
 una regla sobre `/` nunca llegaría a aplicarse porque la raíz ya existe como
 página.
 
-- **`/` con `Host: lp.pilarsousa.es` → `/volver-al-origen`.** Es lo que hace que
-  el dominio de pauta sirva la lista de espera en su raíz. Condicionado por
-  host: en cualquier otro dominio, `/` sigue siendo la landing de venta.
+- **`/` con `Host: lp.pilarsousa.es` → `/lista-de-espera-vao`** (antes
+  `/volver-al-origen`). Es lo que hace que el dominio de pauta sirva la lista
+  de espera en su raíz. Condicionado por host: en cualquier otro dominio, `/`
+  sigue siendo la landing de venta. Antes de llevarlo a `master`, el resto del
+  lanzamiento de VAO (tracking, envío real, noindex: ver `docs/HANDOFF.md`).
 - **`/lista-de-espera-3.0` y `/lista-de-espera-3` → `/volver-al-origen`** (y sus
   `/gracias`). Son URLs de pauta antiguas, sin condición de host.
 - **`/gracias`, `/bootcamp/gracias` y `/bootcamp/gracias-k7q2x9` →
