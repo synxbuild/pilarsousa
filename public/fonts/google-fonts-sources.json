@@ -1,0 +1,126 @@
+{
+  "note": "Latin WOFF2 assets copied unchanged from the verified Next.js build on 2026-12-10. Each variable file is shared by all listed weights in the original Google Fonts stylesheet.",
+  "fonts": [
+    {
+      "family": "Cinzel",
+      "style": "normal",
+      "weights": [
+        "400",
+        "500",
+        "600",
+        "700"
+      ],
+      "file": "public/fonts/Cinzel/Cinzel-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/Cinzel",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt",
+      "sha256": "ef95296c778719c3d658a8284d65078100450948851b9114485ada01d9d3d3f8"
+    },
+    {
+      "family": "Manrope",
+      "style": "normal",
+      "weights": [
+        "300",
+        "400",
+        "500",
+        "600",
+        "700",
+        "800"
+      ],
+      "file": "public/fonts/Manrope/Manrope-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/Manrope",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt",
+      "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "style": "italic",
+      "weights": [
+        "400",
+        "500",
+        "600"
+      ],
+      "file": "public/fonts/Cormorant_Garamond/CormorantGaramond-latin-variable-italic.woff2",
+      "source": "https://fonts.google.com/specimen/Cormorant+Garamond",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt",
+      "sha256": "e6d6d1d73858aa9b66f3a3539f9dec22faab2276e61ad1d813bc04dd59c9c122"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "style": "normal",
+      "weights": [
+        "400",
+        "500",
+        "600"
+      ],
+      "file": "public/fonts/Cormorant_Garamond/CormorantGaramond-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/Cormorant+Garamond",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt",
+      "sha256": "5d618c462b7a5b74f442e1548880086af71764d9cc7d35c16ab45353da934621"
+    },
+    {
+      "family": "Montserrat",
+      "style": "normal",
+      "weights": [
+        "300",
+        "400",
+        "500",
+        "600",
+        "700"
+      ],
+      "file": "public/fonts/Montserrat/Montserrat-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/Montserrat",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt",
+      "sha256": "6438d7b8ea9c7c3992d5e2fd2afdb1ff948570a3ef0bedae76247b51632960ba"
+    },
+    {
+      "family": "DM Sans",
+      "style": "normal",
+      "weights": [
+        "400",
+        "500",
+        "600",
+        "700"
+      ],
+      "file": "public/fonts/DM_Sans/DMSans-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/DM+Sans",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/OFL.txt",
+      "sha256": "468d56b6b25b05b70190b6c233d773f6f1770e8579827ce022a57f03fa8002fb"
+    },
+    {
+      "family": "Caveat",
+      "style": "normal",
+      "weights": [
+        "500",
+        "700"
+      ],
+      "file": "public/fonts/Caveat/Caveat-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/Caveat",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/OFL.txt",
+      "sha256": "7a0049db01fdd8fc7af7ef36675862a72a5c76d0cb45ae63c9f5b6f1b769dac7"
+    },
+    {
+      "family": "Mrs Saint Delafield",
+      "style": "normal",
+      "weights": [
+        "400"
+      ],
+      "file": "public/fonts/Mrs_Saint_Delafield/MrsSaintDelafield-latin.woff2",
+      "source": "https://fonts.google.com/specimen/Mrs+Saint+Delafield",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/mrssaintdelafield/OFL.txt",
+      "sha256": "3c4afe957dfc7f8a1fc9d94a28e8077f4c9af6c7019632c8026bfe09360cde9a"
+    },
+    {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weights": [
+        "400",
+        "500",
+        "700"
+      ],
+      "file": "public/fonts/JetBrains_Mono/JetBrainsMono-latin-variable.woff2",
+      "source": "https://fonts.google.com/specimen/JetBrains+Mono",
+      "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt",
+      "sha256": "2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4"
+    }
+  ]
+}

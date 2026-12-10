@@ -3,15 +3,6 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SierraTracking } from "@/components/sierra-tracking";
 import { TrackingGate } from "@/components/tracking-gate";
-import {
-  Cinzel,
-  Manrope,
-  Cormorant_Garamond,
-  Montserrat,
-  DM_Sans,
-  Caveat,
-  Mrs_Saint_Delafield,
-} from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -29,32 +20,48 @@ import "./globals.css";
 
 // ---- Bootcamp ----
 
+/* Las mismas fuentes de Google Fonts, guardadas en public/fonts/ con sus
+   licencias. El build ya no depende de respuestas variables de Google que
+   provocaban el error de Turbopack «queries have exactly one entry».
+   Procedencia y hashes: public/fonts/google-fonts-sources.json. */
+
 // Display font for titles — ritual, ancient, authoritative.
-const cinzel = Cinzel({
+const cinzel = localFont({
+  src: "../../public/fonts/Cinzel/Cinzel-latin-variable.woff2",
   variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
 });
 
 // Body font — modern, refined, highly readable.
-const manrope = Manrope({
+const manrope = localFont({
+  src: "../../public/fonts/Manrope/Manrope-latin-variable.woff2",
   variable: "--font-manrope",
-  subsets: ["latin"],
   /* El 800 lo piden el rótulo del CTA de la lista de espera y el arranque de
      la bio de Pilar. Sin cargarlo, el navegador lo falsifica engordando el 700,
      que en una sans geométrica ensucia las curvas. */
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: "300 800",
   display: "swap",
 });
 
 // Editorial accent — used italic to highlight key words with real cursive
 // (Cinzel has no true italic). Reserved for short emphasis, never body blocks.
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
+  src: [
+    {
+      path: "../../public/fonts/Cormorant_Garamond/CormorantGaramond-latin-variable.woff2",
+      weight: "400 600",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/Cormorant_Garamond/CormorantGaramond-latin-variable-italic.woff2",
+      weight: "400 600",
+      style: "italic",
+    },
+  ],
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
 });
 
@@ -63,10 +70,10 @@ const cormorant = Cormorant_Garamond({
 /* Texto secundario de la landing de lista de espera. Sus títulos usan la Cinzel
    declarada arriba: la guía de marca pide Cinzel/Trajan para titulares y
    Montserrat/Lato para el resto, y Cinzel ya estaba en el proyecto. */
-const montserrat = Montserrat({
+const montserrat = localFont({
+  src: "../../public/fonts/Montserrat/Montserrat-latin-variable.woff2",
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
@@ -82,10 +89,10 @@ const montserrat = Montserrat({
 
    ⚠️ SÓLO EL HERO. El resto de la página sigue en Trajan + Montserrat: esto se
    activa redefiniendo los tokens de fuente en .bc2-hero, no aquí. */
-const dmSans = DM_Sans({
+const dmSans = localFont({
+  src: "../../public/fonts/DM_Sans/DMSans-latin-variable.woff2",
   variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 
@@ -143,18 +150,18 @@ const jost = localFont({
    "Confianza F1 → F2" de la referencia). Marcador, no caligrafía.
    preload: false en las dos de este bloque: el layout raíz cubre todas las
    rutas y sólo /metafisica-v2 las usa; sin esto se precargarían en todas. */
-const caveat = Caveat({
+const caveat = localFont({
+  src: "../../public/fonts/Caveat/Caveat-latin-variable.woff2",
   variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "500 700",
   display: "swap",
   preload: false,
 });
 
 /* Firma de Pilar en /metafisica-v2. */
-const firma = Mrs_Saint_Delafield({
+const firma = localFont({
+  src: "../../public/fonts/Mrs_Saint_Delafield/MrsSaintDelafield-latin.woff2",
   variable: "--font-firma",
-  subsets: ["latin"],
   weight: "400",
   display: "swap",
   preload: false,
