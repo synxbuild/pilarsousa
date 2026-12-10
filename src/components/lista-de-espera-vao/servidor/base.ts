@@ -1,6 +1,7 @@
 import "server-only";
 import { getSupabase } from "@/lib/supabase";
 import type { EntornoVao } from "@/components/lista-de-espera-vao/servidor/entorno";
+import { PRIVACIDAD_VERSION, avisoPrivacidadVisible } from "@/lib/legal";
 
 /*
   Acceso a la base de la lista de espera VAO.
@@ -77,6 +78,13 @@ function baseSupabase(): BaseVao | null {
         p_email: d.email,
         p_whatsapp_e164: d.whatsapp,
         p_why_now: d.porQueAhora,
+        /* Prueba del consentimiento: con el aviso visible ("Al registrarte
+           aceptas la política de privacidad"), enviar ES aceptarla y se guarda
+           cuándo (hora del servidor) y qué versión de /privacidad. Con el
+           aviso oculto (faltan los datos del titular) no se guarda nada:
+           nadie ha visto la política. */
+        p_privacy_accepted_at: avisoPrivacidadVisible() ? new Date().toISOString() : null,
+        p_privacy_version: avisoPrivacidadVisible() ? PRIVACIDAD_VERSION : null,
       });
       if (error) throw new Error(`register: ${error.code ?? ""} ${error.message}`);
       const fila = (data as { status: EstadoRegistro; invitation_code: string | null }[] | null)?.[0];

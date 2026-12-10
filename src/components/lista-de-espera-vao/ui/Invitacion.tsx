@@ -203,7 +203,7 @@ export function Invitacion({ origen, arrancar, alRelevar }: Props) {
     const rayas = Array.from(marca.querySelectorAll<HTMLElement>("i"));
     const filas = Array.from(
       dentro.querySelectorAll<HTMLElement>(
-        ".vao-invitacion__texto, .vao-formulario > .vao-campo, .vao-formulario > .vao-aceptar",
+        ".vao-invitacion__texto, .vao-formulario > .vao-campo, .vao-formulario > .vao-aceptar, .vao-formulario > .vao-formulario__legal",
       ),
     );
 

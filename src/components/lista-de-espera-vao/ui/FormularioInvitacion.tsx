@@ -7,6 +7,7 @@ import es from "react-phone-number-input/locale/es";
 import "react-phone-number-input/style.css";
 import { useVisitorCountry } from "@/lib/useVisitorCountry";
 import { INVITACION } from "@/components/lista-de-espera-vao/content";
+import { avisoPrivacidadVisible } from "@/lib/legal";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import {
   CAMPOS,
@@ -230,6 +231,19 @@ export function FormularioInvitacion() {
         </span>
         {enviando && <span className="sr-only">{INVITACION.enviandoSr}</span>}
       </button>
+
+      {/* El aviso legal, solo cuando /privacidad esté completa (src/lib/legal.ts).
+          Se abre en otra pestaña: aquí, salir de la página haría empezar de
+          nuevo el ritual (el hilo, la clave…). */}
+      {avisoPrivacidadVisible() && (
+        <p className="vao-formulario__legal">
+          {INVITACION.privacidad.antes}
+          <a href="/privacidad" target="_blank" rel="noopener">
+            {INVITACION.privacidad.enlace}
+          </a>
+          {INVITACION.privacidad.despues}
+        </p>
+      )}
 
       <p className="vao-formulario__aviso" role="alert">
         {aviso && aviso !== INVITACION.emailRepetido ? aviso : ""}

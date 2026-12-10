@@ -1341,7 +1341,8 @@ html:has(.vao-scope) {
     .vao-invitacion__sello i,
     .vao-invitacion__texto,
     .vao-campo,
-    .vao-aceptar
+    .vao-aceptar,
+    .vao-formulario__legal
   ) {
   will-change: transform, opacity;
 }
@@ -1615,6 +1616,30 @@ html:has(.vao-scope) {
 }
 .vao-aceptar[data-enviando="true"] .vao-aceptar__carga {
   opacity: 1;
+}
+/* "Al registrarte aceptas la política de privacidad.": pequeño, centrado,
+   bajo el botón. */
+.vao-formulario__legal {
+  margin: -0.45rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  text-align: center;
+  color: rgb(243 238 223 / 0.62);
+}
+.vao-formulario__legal a {
+  color: var(--vao-oro-claro);
+  text-decoration: underline;
+  text-decoration-color: rgb(214 178 94 / 0.55);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s;
+}
+.vao-formulario__legal a:hover {
+  color: #fff6da;
+}
+.vao-formulario__legal a:focus-visible {
+  outline: 2px solid var(--vao-oro-claro);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 .vao-formulario__aviso {
   min-height: 1.2em;

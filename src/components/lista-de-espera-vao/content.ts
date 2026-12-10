@@ -83,6 +83,8 @@ export const INVITACION = {
   },
   /* FUNCIONAL — solo lectores de pantalla */
   enviandoSr: "Enviando…",
+  /* DADO POR BRUNO (10/12/2026). La palabra "privacidad" enlaza a /privacidad. */
+  privacidad: { antes: "Al registrarte aceptas la política de ", enlace: "privacidad", despues: "." },
 };
 
 export const CONFIRMACION = {
