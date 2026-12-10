@@ -7,9 +7,9 @@
   rehecho como cera.)
 
   ── CÓMO SE ROMPE (realista y barato) ──
-  · Cinco GRIETAS salen de un punto de impacto hacia el borde. La primera ya
-    aparece al soltarse el hilo (el lacre cede, pero aguanta hasta la clave);
-    las otras cuatro se abren en el instante de la rotura.
+  · Cinco GRIETAS salen de un punto de impacto hacia el borde. La primera
+    aparece al soltarse el hilo y las otras cuatro se abren en el instante de
+    la rotura.
   · El sello se parte en CINCO TROZOS irregulares, delimitados por esas grietas.
     Cada trozo es su propio <svg> (el mismo dibujo, recortado), así que se
     mueve como una capa de la GPU: solo `transform` y `opacity`, sin repintar

@@ -9,7 +9,7 @@
   Todos son cortos y graves de volumen: acompañan, no anuncian.
 */
 
-export type TipoSonido = "puntada" | "lacre" | "clave-mal" | "exito";
+export type TipoSonido = "puntada" | "lacre" | "exito";
 
 export function crearContexto(): AudioContext | null {
   const Ctor =
@@ -79,9 +79,6 @@ export function tocar(ctx: AudioContext, tipo: TipoSonido) {
       tono(ctx, salida, 196, t + 0.05, 2.4, 0.07);
       tono(ctx, salida, 294, t + 0.05, 1.9, 0.04);
       tono(ctx, salida, 588, t + 0.05, 1.2, 0.018);
-      break;
-    case "clave-mal":
-      tono(ctx, salida, 140, t, 0.22, 0.05, "sine", 110);
       break;
     case "exito":
       /* Dos notas que suben: la llegada al 99 %. */

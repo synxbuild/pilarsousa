@@ -19,8 +19,11 @@ import { crearContexto, tocar, type TipoSonido } from "@/components/lista-de-esp
 
   ── MODELO DE ESTADOS EXPLÍCITO ──
 
-    sellado ──(hilo suelto)──▶ clave ──(clave correcta)──▶ abriendo
-       ──(animación terminada)──▶ invitacion ──(registro confirmado)──▶ registrado
+    sellado ──(hilo suelto)──▶ abriendo ──(animación terminada)──▶ invitacion
+       ──(registro confirmado)──▶ registrado
+
+  Hasta el 10/12/2026 había un paso «clave» entre el hilo y la apertura. Pilar
+  lo quitó por fricción: tirar del hilo ya es suficiente.
 
   Cada transición solo vale desde su estado de origen: un toque repetido, una
   animación interrumpida o una respuesta tardía no pueden saltar un paso ni
@@ -32,22 +35,19 @@ import { crearContexto, tocar, type TipoSonido } from "@/components/lista-de-esp
   invitación y el sonido, que comparten secciones distintas de la página.
 */
 
-export type FaseVao = "sellado" | "clave" | "abriendo" | "invitacion" | "registrado";
+export type FaseVao = "sellado" | "abriendo" | "invitacion" | "registrado";
 
 type Estado = { fase: FaseVao; codigo: string | null };
 
 type Accion =
   | { tipo: "hilo-suelto" }
-  | { tipo: "clave-correcta" }
   | { tipo: "apertura-terminada" }
   | { tipo: "registrado"; codigo: string };
 
 function reductor(estado: Estado, accion: Accion): Estado {
   switch (accion.tipo) {
     case "hilo-suelto":
-      return estado.fase === "sellado" ? { ...estado, fase: "clave" } : estado;
-    case "clave-correcta":
-      return estado.fase === "clave" ? { ...estado, fase: "abriendo" } : estado;
+      return estado.fase === "sellado" ? { ...estado, fase: "abriendo" } : estado;
     case "apertura-terminada":
       return estado.fase === "abriendo" ? { ...estado, fase: "invitacion" } : estado;
     case "registrado":

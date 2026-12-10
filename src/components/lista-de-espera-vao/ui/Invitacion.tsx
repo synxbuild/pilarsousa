@@ -13,7 +13,7 @@ import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks
   MOMENTOS 04 y 05 — La invitación y la confirmación, en la MISMA tarjeta.
 
   ── CÓMO SALE DEL SOBRE: UN SOLO OBJETO ──
-  Esta tarjeta se monta (oculta e inerte) en cuanto la clave es correcta, en la
+  Esta tarjeta se monta (oculta e inerte) en cuanto el hilo se suelta, en la
   misma celda de rejilla que el sobre (Sobre.tsx): ya tiene su tamaño y su
   sitio definitivos, así que la sección no cambia de alto en ningún momento.
 

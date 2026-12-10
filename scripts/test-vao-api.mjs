@@ -85,7 +85,7 @@ try {
   assert.deepEqual(await post('llegada',{}), { status:200, data:{ ok:true, desbloqueado:false } });
   assert.match(cookie,/^vao_llegada_production=/);
   assert.deepEqual(await post('registro',payload('second@example.invalid')), { status:403, data:{ ok:false, motivo:'bloqueado' } });
-  assert.deepEqual(await post('clave',{clave:'1303'}), { status:200, data:{ ok:true } });
+  assert.deepEqual(await post('apertura',{}), { status:200, data:{ ok:true } });
   assert.deepEqual(await post('registro',payload('second@example.invalid')), { status:200, data:{ ok:true, codigo:'VAO · 0002' } });
   assert.deepEqual(await post('registro',payload('third@example.invalid')), { status:200, data:{ ok:true, codigo:'VAO · 0003' } });
   for (const email of ['  SECOND@EXAMPLE.INVALID  ','first@example.invalid']) {
@@ -96,7 +96,7 @@ try {
   assert.equal(await count(),3);
   cookie = '';
   assert.deepEqual(await post('registro',payload('fourth@example.invalid')), { status:403, data:{ ok:false, motivo:'bloqueado' } });
-  assert.deepEqual(await post('clave',{clave:'1303'}), { status:200, data:{ ok:true } });
+  assert.deepEqual(await post('apertura',{}), { status:200, data:{ ok:true } });
   assert.deepEqual(await post('registro',payload('fourth@example.invalid')), { status:200, data:{ ok:true, codigo:'VAO · 0004' } });
   const result = (await db.query('select environment, registration_position, invitation_code from public.vao_waitlist_registrations order by registration_position')).rows;
   assert.equal(result.length,4);

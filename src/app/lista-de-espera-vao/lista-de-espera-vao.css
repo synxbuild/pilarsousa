@@ -10,12 +10,12 @@
   degradado #F8E3A6 → #D6B25E → #A8822F (números, hilo, lacre).
   Tipografía: Cormorant Garamond para titulares y números editoriales
   (cursiva dorada para el énfasis), Inter Tight para textos y campos, JetBrains
-  Mono en mayúsculas espaciadas para consola, contador y etiquetas.
+  Mono en mayúsculas espaciadas para consola y etiquetas.
 
   ── MOVIMIENTO ──
   Una sola curva (--vao-curva, la que ya usa el proyecto) y tres escalas:
   ~0,25 s microinteracciones, ~0,9 s entradas, 1,2–1,8 s momentos. Cada pieza
-  entra a su manera: el logo se "enciende", la fecha sube tras una máscara, las
+  entra a su manera: el logo se "enciende", la frase aparece, las
   cifras se asientan desde un desenfoque, el sobre emerge de la sombra.
   Con prefers-reduced-motion todo se resuelve al instante (bloque final), sin
   quitar ningún paso del recorrido.
@@ -463,106 +463,16 @@ html:has(.vao-scope) {
   animation-delay: 0.3s;
 }
 
-/* ── 02 · Cuenta atrás ────────────────────────────────────────────────────── */
+/* ── 02 · La frase ───────────────────────────────────────────────────────── */
+/* Hasta el 10/12/2026, la cuenta atrás (fecha y contador). Pilar los quitó:
+   queda solo la frase. */
 
-.vao-cuenta {
-  padding-block: clamp(3.5rem, 11svh, 7.5rem);
+.vao-frase {
+  padding-block: clamp(3rem, 10svh, 6.5rem);
   text-align: center;
 }
-
-.vao-fecha {
-  position: relative;
-  margin: 0;
-  font-family: var(--vao-fuente-titulo);
-  font-weight: 500;
-  font-size: clamp(5.2rem, 31vw, 13.5rem);
-  line-height: 0.86;
-  letter-spacing: -0.015em;
-}
-/* El halo dorado es un degradado detrás, no un drop-shadow sobre el texto
-   (un filtro de 42 px sobre letras de 13rem es carísimo de pintar). */
-.vao-fecha::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: -1;
-  width: min(92vw, 34rem);
-  aspect-ratio: 2.2;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgb(214 178 94 / 0.16), transparent 80%);
-  pointer-events: none;
-}
-.vao-fecha__mascara {
-  display: inline-block;
-  overflow: hidden;
-  padding: 0.06em 0.1em 0.12em;
-}
-.vao-fecha__texto {
-  display: inline-block;
-  transform: translateY(108%);
-  transition: transform 1.4s var(--vao-curva);
-}
-.vao-cuenta[data-visto="true"] .vao-fecha__texto {
-  transform: none;
-}
-.vao-fecha__punto {
-  display: inline-block;
-  margin: 0 0.1em;
-  font-size: 0.5em;
-  vertical-align: 0.38em;
-}
-
-.vao-contador {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.4rem, 2.6vw, 1.6rem);
-  max-width: 34rem;
-  margin: clamp(1.8rem, 5.5vw, 2.8rem) auto 0;
-}
-.vao-contador__celda {
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgb(214 178 94 / 0.28);
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition:
-    opacity 0.9s var(--vao-curva),
-    transform 0.9s var(--vao-curva);
-  transition-delay: calc(0.55s + var(--i) * 0.09s);
-}
-.vao-cuenta[data-visto="true"] .vao-contador__celda {
-  opacity: 1;
-  transform: none;
-}
-.vao-contador__valor {
-  display: flex;
-  font-family: var(--vao-fuente-mono);
-  font-weight: 500;
-  font-size: clamp(1.7rem, 8.6vw, 3.3rem);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.vao-contador__digito {
-  display: inline-block;
-  background: linear-gradient(180deg, #f8e3a6 12%, #d6b25e 55%, #a8822f 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: vao-digito 0.45s var(--vao-curva);
-}
-.vao-contador__etiqueta {
-  font-family: var(--vao-fuente-mono);
-  font-size: clamp(0.52rem, 1.9vw, 0.64rem);
-  letter-spacing: clamp(0.12em, 0.8vw, 0.3em);
-  text-transform: uppercase;
-  color: var(--vao-crema-tenue);
-}
-.vao-cuenta__frase {
-  margin: clamp(2.2rem, 6.5vw, 3.4rem) auto 0;
+.vao-frase__texto {
+  margin: 0 auto;
   max-width: 22ch;
   font-family: var(--vao-fuente-titulo);
   font-style: italic;
@@ -573,10 +483,10 @@ html:has(.vao-scope) {
   opacity: 0;
   transform: translate3d(0, 10px, 0);
   transition:
-    opacity 1.2s var(--vao-curva) 1.1s,
-    transform 1.2s var(--vao-curva) 1.1s;
+    opacity 1.2s var(--vao-curva) 0.2s,
+    transform 1.2s var(--vao-curva) 0.2s;
 }
-.vao-cuenta[data-visto="true"] .vao-cuenta__frase {
+.vao-frase[data-visto="true"] .vao-frase__texto {
   opacity: 1;
   transform: none;
 }
@@ -833,10 +743,6 @@ html:has(.vao-scope) {
   pointer-events: none;
   will-change: opacity;
 }
-/* Con el hilo suelto, el lacre "respira" esperando la clave: solo opacidad. */
-.vao-escena[data-fase="clave"] .vao-lacre__brillo {
-  animation: vao-respira 3.2s ease-in-out infinite;
-}
 .vao-lacre__cuerpo {
   position: absolute;
   inset: 0;
@@ -870,13 +776,10 @@ html:has(.vao-scope) {
   stroke-opacity: 0.45;
   stroke-width: 0.6;
 }
-/* La primera grieta aparece al soltarse el hilo: el lacre cede, pero aguanta. */
-.vao-escena[data-fase="clave"] .vao-grieta[data-grieta="0"] polyline {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.8s var(--vao-curva) 0.3s;
-}
+/* La primera grieta aparece al soltarse el hilo, justo antes de la rotura. */
 .vao-escena[data-fase="abriendo"] .vao-grieta[data-grieta="0"] polyline {
   stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.12s var(--vao-curva);
 }
 .vao-lacre__destello {
   position: absolute;
@@ -1104,186 +1007,20 @@ html:has(.vao-scope) {
   opacity: 0;
 }
 
-/* La clave, donde colgaba el cabo */
-.vao-clave {
-  position: absolute;
-  left: 50%;
-  top: 66.5%;
-  z-index: 8;
-  width: min(100%, 22rem);
-  text-align: center;
-  transform: translateX(-50%);
-  animation: vao-clave-entra 1s var(--vao-curva) both;
-}
-.vao-clave__filtro {
-  margin: 0 auto 1rem;
+/* La frase de filtro, pequeña, debajo del sobre. Antes iba encima de la clave. */
+.vao-sobre-seccion__filtro {
+  margin: clamp(1.2rem, 4svh, 2rem) auto 0;
   max-width: 26ch;
   font-family: var(--vao-fuente-titulo);
   font-style: italic;
   font-size: clamp(1rem, 3.9vw, 1.15rem);
   line-height: 1.35;
+  text-align: center;
   color: var(--vao-crema-suave);
+  transition: opacity 0.6s var(--vao-curva);
 }
-.vao-clave__form {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-bottom: 1px solid rgb(214 178 94 / 0.45);
-  transition:
-    border-color 0.25s,
-    box-shadow 0.25s;
-}
-.vao-clave__form:focus-within {
-  border-bottom-color: var(--vao-oro-claro);
-  box-shadow: 0 1px 0 0 var(--vao-oro-claro);
-}
-.vao-clave__form[data-temblor="0"] {
-  animation: vao-temblor-a 0.45s ease;
-}
-.vao-clave__form[data-temblor="1"] {
-  animation: vao-temblor-b 0.45s ease;
-}
-.vao-clave__etiqueta {
-  white-space: nowrap;
-  font-family: var(--vao-fuente-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgb(150 230 150 / 0.9);
-}
-/* El campo con su capa cifrada encima (CampoCifrado.tsx). La envoltura ocupa
-   el sitio que ocupaba el campo; el campo, todo su ancho. */
-.vao-clave__entrada {
-  position: relative;
-  display: block;
-  flex: 1;
-  min-width: 0;
-  z-index: 0; /* el resplandor queda detrás del texto */
-}
-.vao-clave__campo {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  padding: 0.6rem 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  caret-color: var(--vao-oro);
-  color: var(--vao-oro-claro);
-  font-family: var(--vao-fuente-mono);
-  font-size: 1rem;
-  letter-spacing: 0.3em;
-}
-/* Con la capa funcionando, las letras del campo se vuelven invisibles (el
-   cursor y la selección no): las que se ven son las de la capa, en las mismas
-   posiciones. Sin capa (movimiento reducido, o si algo fallara) nada cambia. */
-.vao-clave__entrada[data-cifrado] .vao-clave__campo {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-.vao-clave__capa {
-  display: none;
-}
-.vao-clave__entrada[data-cifrado] .vao-clave__capa {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  font-family: var(--vao-fuente-mono);
-  font-size: 1rem;
-  color: var(--vao-oro-claro);
-  white-space: pre;
-}
-.vao-clave__pista {
-  display: flex;
-  will-change: transform;
-}
-/* Cada carácter, una celda fija: el avance de la fuente (1ch) más el
-   espaciado del campo (0,3em). Así un símbolo o un kana más ancho nunca mueve
-   a los demás, y cada letra cae exactamente sobre la del campo. */
-.vao-clave__letra {
-  flex: none;
-  width: calc(1ch + 0.3em);
-  text-align: left;
-}
-.vao-clave__letra[data-estado="cifra"] {
-  color: var(--vao-oro);
-  text-shadow: 0 0 6px rgb(214 178 94 / 0.5);
-}
-/* La ráfaga de la activación, más tenue. */
-.vao-clave__letra[data-fantasma] {
-  color: rgb(214 178 94 / 0.55);
-}
-/* El parpadeo dorado al activarse: un resplandor detrás del texto (solo
-   opacidad, lo compone la GPU). */
-.vao-clave__entrada::after {
-  content: "";
-  position: absolute;
-  inset: 12% -0.5rem;
-  border-radius: 6px;
-  background: radial-gradient(closest-side, rgb(248 227 166 / 0.16), rgb(214 178 94 / 0.05) 60%, transparent);
+.vao-sobre-seccion__filtro[data-oculta="true"] {
   opacity: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.vao-clave__entrada[data-activando]::after {
-  animation: vao-clave-chispa 0.42s linear;
-}
-@keyframes vao-clave-chispa {
-  0% {
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  22% {
-    opacity: 0.3;
-  }
-  34% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 0.25;
-  }
-  68% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.vao-clave__boton {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: 0.25rem;
-  border: 1px solid rgb(214 178 94 / 0.4);
-  border-radius: 999px;
-  background: rgb(214 178 94 / 0.06);
-  color: var(--vao-oro-claro);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.25s;
-}
-.vao-clave__boton:hover {
-  background: rgb(214 178 94 / 0.16);
-}
-.vao-clave__boton:focus-visible {
-  outline: 2px solid var(--vao-oro-claro);
-  outline-offset: 2px;
-}
-.vao-clave__eco {
-  min-height: 1.4em;
-  margin: 0.75rem 0 0;
-  font-family: var(--vao-fuente-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  color: #e9c977;
 }
 
 /* ── 04 · La invitación ──────────────────────────────────────────────────── */
@@ -1801,16 +1538,6 @@ html:has(.vao-scope) {
     transform: scaleY(1);
   }
 }
-@keyframes vao-digito {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -38%, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes vao-destello {
   0% {
     opacity: 0;
@@ -1844,61 +1571,6 @@ html:has(.vao-scope) {
     transform: scale(1.45);
   }
 }
-@keyframes vao-respira {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-@keyframes vao-clave-entra {
-  from {
-    opacity: 0;
-    transform: translate3d(-50%, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%);
-  }
-}
-@keyframes vao-temblor-a {
-  0%,
-  100% {
-    transform: none;
-  }
-  20% {
-    transform: translateX(-7px);
-  }
-  40% {
-    transform: translateX(6px);
-  }
-  60% {
-    transform: translateX(-4px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-}
-@keyframes vao-temblor-b {
-  0%,
-  100% {
-    transform: none;
-  }
-  20% {
-    transform: translateX(-7px);
-  }
-  40% {
-    transform: translateX(6px);
-  }
-  60% {
-    transform: translateX(-4px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-}
 @keyframes vao-puntos {
   0%,
   80%,
@@ -1923,7 +1595,7 @@ html:has(.vao-scope) {
 
 /* ── Movimiento reducido ──────────────────────────────────────────────────── */
 /* Todo llega a su estado final al instante. El recorrido es el mismo: el hilo,
-   la clave, la apertura y la confirmación siguen ahí, sin desplazamientos. */
+   la apertura y la confirmación siguen ahí, sin desplazamientos. */
 @media (prefers-reduced-motion: reduce) {
   .vao-scope *,
   .vao-scope *::before,

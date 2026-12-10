@@ -31,33 +31,6 @@ export const LEAD_SOURCE = "lista-de-espera-vao";
  */
 export const ENVIO_REAL_ACTIVO = true;
 
-/* ── Cuenta atrás ─────────────────────────────────────────────────────────── */
-
-/**
- * ⚠️ HORA PROVISIONAL. El año (2027) está confirmado; la hora todavía puede
- * cambiar. Por ahora, las 19:00 de Madrid (indicado por Bruno el 10/12/2026).
- * Cambiar la hora es cambiar este objeto: nada más en el código depende de ella.
- *
- * Está en hora de Madrid; el desfase se calcula con Intl (ver cuentaAtras.ts),
- * así que el cambio de horario no lo rompe.
- */
-export const FECHA_EVENTO = {
-  year: 2027,
-  month: 3,
-  day: 13,
-  hour: 19,
-  minute: 0,
-  provisional: true,
-} as const;
-
-export const ZONA_HORARIA = "Europe/Madrid";
-
-/**
- * Qué pasa al llegar a cero: PENDIENTE de decidir. Mientras tanto el contador
- * se queda en 00 y no cambia nada más de la página.
- */
-export const AL_LLEGAR_A_CERO = "quedarse-en-cero" as const;
-
 /* ── Ritual ──────────────────────────────────────────────────────────────── */
 
 /** Puntadas que saltan al tirar del hilo. */

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { INVITACION, SOBRE } from "@/components/lista-de-espera-vao/content";
 import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
-import { Clave } from "@/components/lista-de-espera-vao/ui/Clave";
+import { abrirSobre } from "@/components/lista-de-espera-vao/ui/apertura";
 import { Hilo } from "@/components/lista-de-espera-vao/ui/Hilo";
 import { LacreEntero, LacreTrozos } from "@/components/lista-de-espera-vao/ui/Lacre";
 import {
@@ -20,8 +20,8 @@ import { useAparece, useMovimientoReducido } from "@/components/lista-de-espera-
 /* ── CARGA BAJO DEMANDA ──
    La invitación arrastra el formulario de teléfono (react-phone-number-input:
    banderas + metadatos, ~440 KB) y GSAP solo se usa en la apertura. Se piden
-   en cuanto el hilo se suelta (fase "clave"), mientras la persona escribe la
-   clave, y están listos cuando el sobre se abre.
+   en cuanto el sobre está a la vista, mientras la persona tira del hilo, y
+   están listos cuando el sobre se abre.
 
    Sin next/dynamic a propósito: un componente perezoso se SUSPENDE siempre la
    primera vez que se pinta (aunque su código ya esté descargado) y React
@@ -45,13 +45,14 @@ const precargar = () => {
   MOMENTOS 03 y 04 — El sobre sellado y su apertura.
 
     1. sellado     el hilo ata el sobre; se tira de él (Hilo.tsx)
-    2. clave       el hilo se ha soltado; el lacre aguanta con una grieta y la
-                   consola pide la clave donde colgaba el cabo (Clave.tsx)
-    3. abriendo    clave correcta: la coreografía de abajo
-    4. invitacion  la tarjeta se despliega y es la invitación (Invitacion.tsx)
+    2. abriendo    el hilo se soltó: la coreografía de abajo
+    3. invitacion  la tarjeta se despliega y es la invitación (Invitacion.tsx)
 
-  La invitación no existe en el DOM hasta la clave correcta: no hay forma de
-  ver el formulario sin pasar por el hilo y la clave desde la interfaz.
+  Hasta el 10/12/2026, entre el hilo y la apertura había una clave. Pilar la
+  quitó por fricción: tirar del hilo ya es suficiente.
+
+  La invitación no existe en el DOM hasta que el hilo se suelta: no hay forma
+  de ver el formulario sin pasar por el hilo desde la interfaz.
 
   ── UNA SOLA ESCENA ──
   El sobre y la invitación comparten la MISMA celda de rejilla
@@ -99,11 +100,14 @@ export function Sobre() {
   /* La apertura terminó: la tarjeta del sobre flota sola y puede relevarse. */
   const [sobreAbierto, setSobreAbierto] = useState(false);
 
-  const alSoltarse = useCallback(() => despachar({ tipo: "hilo-suelto" }), [despachar]);
+  const alSoltarse = useCallback(() => {
+    void abrirSobre();
+    despachar({ tipo: "hilo-suelto" });
+  }, [despachar]);
   const alRelevar = useCallback(() => despachar({ tipo: "apertura-terminada" }), [despachar]);
 
-  /* La invitación se monta en cuanto la clave es correcta. Si su código aún no
-     ha llegado (clave escrita muy deprisa), se pide ahora y se monta al llegar:
+  /* La invitación se monta en cuanto el hilo se suelta. Si su código aún no
+     ha llegado (hilo soltado muy deprisa), se pide ahora y se monta al llegar:
      la apertura dura ~2,7 s y la tarjeta espera fuera del sobre si hace falta. */
   const conInvitacion = fase === "abriendo" || fase === "invitacion" || fase === "registrado";
   const [, alCargarse] = useReducer((n: number) => n + 1, 0);
@@ -117,11 +121,11 @@ export function Sobre() {
   }, [conInvitacion]);
   const Invitacion = conInvitacion ? invitacionCargada : null;
 
-  /* La precarga se hace cuando la clave YA apareció (su entrada dura ~1 s) y
-     el navegador está libre: interpretar ~440 KB de JavaScript a la vez que
-     una animación producía un tirón visible en móvil. */
+  /* La precarga se hace cuando el sobre ya está a la vista (su entrada dura
+     ~1 s) y el navegador está libre: interpretar ~440 KB de JavaScript a la
+     vez que una animación producía un tirón visible en móvil. */
   useEffect(() => {
-    if (fase !== "clave") return;
+    if (!visto || fase !== "sellado") return;
     let idle = 0;
     const espera = window.setTimeout(() => {
       idle =
@@ -134,7 +138,7 @@ export function Sobre() {
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
       window.clearTimeout(idle);
     };
-  }, [fase]);
+  }, [visto, fase]);
 
   /* La apertura. */
   useEffect(() => {
@@ -277,7 +281,7 @@ export function Sobre() {
     };
   }, [fase, reducido, sonar]);
 
-  const enEscena = fase === "sellado" || fase === "clave" || fase === "abriendo";
+  const enEscena = fase === "sellado" || fase === "abriendo";
 
   return (
     <section
@@ -326,13 +330,18 @@ export function Sobre() {
                 ))}
               </div>
             </div>
-
-            {fase === "clave" && <Clave />}
           </div>
         )}
 
         {Invitacion && <Invitacion origen={tarjeta} arrancar={sobreAbierto} alRelevar={alRelevar} />}
       </div>
+
+      {/* La frase de filtro del brief, pequeña, entre el sobre y la invitación.
+          Antes salía encima de la clave. Se apaga (sin desmontarse, para no
+          mover la página) cuando la invitación ocupa la escena. */}
+      <p className="vao-sobre-seccion__filtro" data-oculta={enEscena ? "false" : "true"}>
+        {SOBRE.filtro}
+      </p>
     </section>
   );
 }

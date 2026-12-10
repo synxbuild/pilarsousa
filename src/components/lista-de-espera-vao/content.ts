@@ -24,15 +24,11 @@ export const REINICIO = {
   bajar: "Scroll",
 };
 
-export const CUENTA_ATRAS = {
+/* Hasta el 10/12/2026 era la cuenta atrás (fecha «13 · 03» y contador). Pilar
+   quitó el contador y la fecha: queda solo la frase. */
+export const FRASE = {
   /* APROBADO */
-  fecha: { dia: "13", mes: "03" },
-  /* APROBADO */
-  frase: "Lo que viene no es una edición más.",
-  /* APROBADO (brief: días · horas · minutos · segundos) */
-  unidades: ["Días", "Horas", "Minutos", "Segundos"] as const,
-  /* FUNCIONAL — solo para lectores de pantalla */
-  descripcionSr: "Cuenta atrás hasta el 13 de marzo.",
+  texto: "Lo que viene no es una edición más.",
 };
 
 export const SOBRE = {
@@ -45,11 +41,6 @@ export const SOBRE = {
   indicacion: "Tira del hilo",
   /* APROBADO (frase opcional del brief, confirmada) */
   filtro: "Si no lo haces tú por ti, nadie lo va a hacer por ti.",
-  /* APROBADO */
-  claveIncorrecta: "Todavía no. Mira con atención.",
-  /* FUNCIONAL */
-  claveEtiqueta: "Clave",
-  claveBoton: "Abrir",
   /* FUNCIONAL — solo lectores de pantalla */
   hiloAyudaSr:
     "Arrastra el hilo hacia abajo o mantén pulsada la barra espaciadora para tirar de él.",

@@ -8,6 +8,7 @@ import "react-phone-number-input/style.css";
 import { INVITACION } from "@/components/lista-de-espera-vao/content";
 import { avisoPrivacidadVisible } from "@/lib/legal";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
+import { abrirSobre } from "@/components/lista-de-espera-vao/ui/apertura";
 import {
   CAMPOS,
   LIMITES,
@@ -87,6 +88,8 @@ export function FormularioInvitacion() {
     setEstado("enviando");
     setAviso(null);
     try {
+      /* La marca de sobre abierto se pidió al soltar el hilo; si falló, va ahora. */
+      await abrirSobre();
       const res = await fetch("/api/lista-de-espera-vao/registro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -232,7 +235,7 @@ export function FormularioInvitacion() {
 
       {/* El aviso legal, solo cuando /privacidad esté completa (src/lib/legal.ts).
           Se abre en otra pestaña: aquí, salir de la página haría empezar de
-          nuevo el ritual (el hilo, la clave…). */}
+          nuevo el ritual (el hilo, la apertura…). */}
       {avisoPrivacidadVisible() && (
         <p className="vao-formulario__legal">
           {INVITACION.privacidad.antes}
