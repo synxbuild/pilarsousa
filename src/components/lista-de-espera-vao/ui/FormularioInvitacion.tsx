@@ -1,11 +1,10 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import PhoneInput, { type Country } from "react-phone-number-input";
+import PhoneInput from "react-phone-number-input";
 import flags from "react-phone-number-input/flags";
 import es from "react-phone-number-input/locale/es";
 import "react-phone-number-input/style.css";
-import { useVisitorCountry } from "@/lib/useVisitorCountry";
 import { INVITACION } from "@/components/lista-de-espera-vao/content";
 import { avisoPrivacidadVisible } from "@/lib/legal";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
@@ -23,8 +22,8 @@ import {
   · Valida al salir de cada campo y al enviar, con las mismas reglas que el
     servidor (validacion.ts). Al enviar con errores, el foco va al primero.
   · WhatsApp con prefijo de país: react-phone-number-input (el mismo que usan
-    las otras landings), en español, con el país del visitante preseleccionado
-    (/api/geo). El selector es el nativo del sistema: en móvil abre la rueda o
+    las otras landings), en español, con España (+34) preseleccionada.
+    El selector es el nativo del sistema: en móvil abre la rueda o
     la lista del propio teléfono, que es lo más cómodo y accesible, y en
     ordenador se busca tecleando el nombre. Se guarda en formato internacional
     (+34600000000).
@@ -41,7 +40,6 @@ const VACIO: DatosInvitacion = { nombre: "", email: "", whatsapp: "", porQueAhor
 
 export function FormularioInvitacion() {
   const { despachar, sonar } = useVao();
-  const pais = useVisitorCountry();
   const base = useId();
   const ids = Object.fromEntries(CAMPOS.map((c) => [c, `${base}-${c}`])) as Record<CampoInvitacion, string>;
 
@@ -184,7 +182,7 @@ export function FormularioInvitacion() {
           {...atributos("whatsapp")}
           international
           countryCallingCodeEditable={false}
-          defaultCountry={pais as Country}
+          defaultCountry="ES"
           labels={es}
           flags={flags}
           autoComplete="tel"

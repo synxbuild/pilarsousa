@@ -1449,6 +1449,12 @@ html:has(.vao-scope) {
 .vao-pliegue[data-abierto="false"] .vao-pliegue__dentro {
   opacity: 0;
 }
+/* El formulario abierto deja salir el halo del botón. Al registrarse vuelve
+   el recorte para que el formulario se pliegue antes de la confirmación. */
+.vao-invitacion[data-etapa="lista"][data-registrado="false"]
+  .vao-pliegue[data-abierto="true"] > .vao-pliegue__dentro {
+  overflow: visible;
+}
 
 .vao-formulario {
   display: grid;
