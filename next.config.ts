@@ -1,4 +1,16 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+
+/* Solo en desarrollo: abrir el localhost desde el móvil por la red de casa
+   (http://<IP del ordenador>:3000). Next bloquea por defecto los recursos de
+   desarrollo pedidos desde otro origen, y la página se quedaba sin JavaScript
+   (congelada en la primera pantalla). Se permiten las IP privadas que tenga
+   este ordenador ahora mismo, sin escribirlas a mano: el router puede
+   cambiarlas. En producción esta opción no hace nada. */
+const ipsDeLaRed = Object.values(networkInterfaces())
+  .flat()
+  .filter((i) => i && i.family === "IPv4" && !i.internal)
+  .map((i) => i!.address);
 
 /* Link personal del webinar (/vivo/<token>?e=<email>): lo atiende el panel de
    Sierra, pero el contacto ve el dominio de la landing. El panel registra el
@@ -14,6 +26,8 @@ const webinarSierra = panelSierra
   : [];
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ipsDeLaRed,
+
   images: {
     /* Next 16 solo permite los valores de quality declarados acá; pedir uno
        fuera de la lista se ignora silenciosamente y sirve el default (75).
