@@ -429,6 +429,11 @@ html:has(.vao-scope) {
   outline: 2px solid var(--vao-oro-claro);
   outline-offset: 3px;
 }
+@media (min-width: 48rem) {
+  .vao-sonido {
+    bottom: calc(4rem + max(0.9rem, env(safe-area-inset-bottom)));
+  }
+}
 .vao-sonido__ondas {
   display: inline-flex;
   align-items: flex-end;
@@ -574,7 +579,7 @@ html:has(.vao-scope) {
 /* ── 03 · El sobre ────────────────────────────────────────────────────────── */
 
 .vao-sobre-seccion {
-  padding-block: clamp(3rem, 9svh, 6rem) clamp(6.5rem, 15svh, 9rem);
+  padding-block: clamp(3rem, 9svh, 6rem) clamp(2.5rem, calc(15svh - 4rem), 5rem);
 }
 
 .vao-sobre-seccion__texto {

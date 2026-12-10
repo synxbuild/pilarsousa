@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -106,6 +107,24 @@ export function EstadoVao({ children }: { children: React.ReactNode }) {
   const [estado, despachar] = useReducer(reductor, { fase: "sellado", codigo: null });
   const [sonidoActivo, setSonidoActivo] = useState(false);
   const audio = useRef<AudioContext | null>(null);
+
+  /* Cada entrada empieza arriba, también al recargar o volver con Atrás.
+     Se restaura la preferencia al salir para no afectar a otras landings. */
+  useLayoutEffect(() => {
+    const restauracionAnterior = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const volverAlInicio = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    };
+    volverAlInicio();
+    const cuadro = window.requestAnimationFrame(volverAlInicio);
+    window.addEventListener("pageshow", volverAlInicio);
+    return () => {
+      window.cancelAnimationFrame(cuadro);
+      window.removeEventListener("pageshow", volverAlInicio);
+      window.history.scrollRestoration = restauracionAnterior;
+    };
+  }, []);
 
   useEffect(() => {
     registrarLlegada();
