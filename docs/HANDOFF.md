@@ -199,7 +199,8 @@ hacerlo en el preview.
 4. Quitar `/lista-de-espera-vao` de `src/lib/rutas-sin-tracking.ts`.
 5. Quitar el `noindex` del layout si debe indexarse.
 6. ✅ Hecho en la rama: `next.config.ts`, la raíz de `lp.pilarsousa.es` pasa de `/volver-al-origen`
-   a `/lista-de-espera-vao` (y decidir qué hacer con `/lista-de-espera-3*`).
+   a `/lista-de-espera-vao`; `/lista-de-espera-3` y `/lista-de-espera-3.0` (y sus
+   `/gracias`) también llevan a `/lista-de-espera-vao`.
 7. Comprobar `SUPABASE_SERVICE_ROLE_KEY` en Vercel Production.
 8. Merge a `master` → deploy.
 

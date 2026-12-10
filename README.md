@@ -56,7 +56,8 @@ vino cada registro. Compartiéndolo, las pruebas del borrador ensuciarían las
 métricas de la real.
 
 **Cuidado con los slugs parecidos.** `/lista-de-espera-3.0` y `/lista-de-espera-3`
-son rewrites hacia la landing **publicada** (URLs de pauta antiguas), mientras
+son rewrites hacia la lista de espera **VAO** (`/lista-de-espera-vao`, la de la raíz de
+`lp.pilarsousa.es`; antes, `/volver-al-origen`), mientras
 que `/lista-de-espera`, sin sufijo, es el **borrador**. Un guion de diferencia
 lleva a sitios opuestos.
 
@@ -84,8 +85,9 @@ página.
   de espera en su raíz. Condicionado por host: en cualquier otro dominio, `/`
   sigue siendo la landing de venta. Antes de llevarlo a `master`, el resto del
   lanzamiento de VAO (tracking, envío real, noindex: ver `docs/HANDOFF.md`).
-- **`/lista-de-espera-3.0` y `/lista-de-espera-3` → `/volver-al-origen`** (y sus
-  `/gracias`). Son URLs de pauta antiguas, sin condición de host.
+- **`/lista-de-espera-3.0` y `/lista-de-espera-3` → `/lista-de-espera-vao`** (y sus
+  `/gracias`, que también llevan a la landing: VAO no tiene página de gracias).
+  Antes llevaban a `/volver-al-origen`. Sin condición de host.
 - **`/gracias`, `/bootcamp/gracias` y `/bootcamp/gracias-k7q2x9` →
   `/bootcamp-v2/gracias-k7q2x9`**, redirect temporal (307). Es una red de
   seguridad mientras el checkout de Stripe siga apuntando ahí su success URL;

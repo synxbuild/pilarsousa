@@ -87,7 +87,9 @@ const nextConfig: NextConfig = {
           destination: "/lista-de-espera-vao",
         },
 
-        /* La misma landing, además, bajo un slug con nombre.
+        /* La misma landing (la lista de espera VAO), además, bajo un slug con
+           nombre. Hasta la rama lista-de-espera-vao llevaban a
+           /volver-al-origen; ahora siguen a la raíz del dominio de pauta.
 
            La raíz sigue sirviéndola: esto NO la sustituye, se suma. Son dos
            puertas a la misma página, para poder repartir tráfico de pauta con
@@ -96,7 +98,7 @@ const nextConfig: NextConfig = {
 
            También es rewrite y no redirect, por lo mismo que la regla de
            arriba: la URL que ve el visitante es la que se compartió, y no salta
-           a /volver-al-origen a mitad de camino.
+           a /lista-de-espera-vao a mitad de camino.
 
            El alias sin el ".0" existe porque algunos gestores de anuncios,
            acortadores y clientes de correo cortan una URL al encontrar un punto
@@ -109,26 +111,27 @@ const nextConfig: NextConfig = {
            responder también en el dominio principal. */
         {
           source: "/lista-de-espera-3.0",
-          destination: "/volver-al-origen",
+          destination: "/lista-de-espera-vao",
         },
         {
           source: "/lista-de-espera-3",
-          destination: "/volver-al-origen",
+          destination: "/lista-de-espera-vao",
         },
 
-        /* La página de gracias bajo el mismo slug.
+        /* Su antigua página de gracias, también a la landing.
 
-           Sin esto, quien entra por /lista-de-espera-3.0 y se registra aterriza
-           en /volver-al-origen/gracias: funciona, pero deja a la vista la ruta
-           interna que el rewrite existe para ocultar, y rompe la familia de
-           URL a mitad del recorrido. */
+           La lista de espera VAO no tiene página de gracias: la confirmación
+           aparece en la propia tarjeta. Estas URL eran las de gracias de
+           /volver-al-origen bajo el slug; quien llegue por un enlace viejo
+           entra ahora a la landing, como el resto de la familia del slug, en
+           vez de ver el agradecimiento de otra campaña. */
         {
           source: "/lista-de-espera-3.0/gracias",
-          destination: "/volver-al-origen/gracias",
+          destination: "/lista-de-espera-vao",
         },
         {
           source: "/lista-de-espera-3/gracias",
-          destination: "/volver-al-origen/gracias",
+          destination: "/lista-de-espera-vao",
         },
       ],
     };
