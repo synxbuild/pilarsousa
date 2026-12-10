@@ -3,7 +3,6 @@ import { Reinicio } from "@/components/lista-de-espera-vao/sections/Reinicio";
 import { Sobre } from "@/components/lista-de-espera-vao/sections/Sobre";
 import { EstadoVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import { Hud } from "@/components/lista-de-espera-vao/ui/Hud";
-import { InterruptorSonido } from "@/components/lista-de-espera-vao/ui/InterruptorSonido";
 import { LluviaVao } from "@/components/lista-de-espera-vao/ui/LluviaVao";
 
 /*
@@ -32,7 +31,6 @@ export default function ListaDeEsperaVaoPage() {
         <CuentaAtras />
         <Sobre />
       </main>
-      <InterruptorSonido />
     </EstadoVao>
   );
 }
