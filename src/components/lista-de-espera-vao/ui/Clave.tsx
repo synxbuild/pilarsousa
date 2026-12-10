@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { INVITACION, SOBRE } from "@/components/lista-de-espera-vao/content";
+import { CampoCifrado } from "@/components/lista-de-espera-vao/ui/CampoCifrado";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import { useEscritura } from "@/components/lista-de-espera-vao/ui/hooks";
 
@@ -15,6 +16,9 @@ import { useEscritura } from "@/components/lista-de-espera-vao/ui/hooks";
   visible (el servidor solo frena ráfagas automáticas).
 
   Encima, pequeña, la frase de filtro del brief.
+
+  El campo descifra cada tecla (CampoCifrado.tsx): es solo la capa que se ve;
+  el valor que se envía es siempre el que se tecleó.
 */
 
 function Eco({ texto }: { texto: string }) {
@@ -87,7 +91,7 @@ export function Clave() {
           <span aria-hidden>› </span>
           {SOBRE.claveEtiqueta}
         </label>
-        <input
+        <CampoCifrado
           ref={campo}
           id={id}
           name="clave"

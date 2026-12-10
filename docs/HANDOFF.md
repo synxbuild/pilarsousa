@@ -28,7 +28,7 @@ se borran las anteriores.
 | Tema | Decisión |
 | --- | --- |
 | Logo | `public/diagnostico/contenido/logo/logo2.png` (marca "Origen" blanca, transparente) |
-| Clave | `13-03`; se aceptan `13·03`, `13 03`, `1303`, `13/03` (y `13.03`, `13–03`) |
+| Clave | La fecha 13 de marzo escrita de cualquier forma: `1303`, `13-03`, `13 03`, `13·03`, `13/03`, `13.03`, `13:03`, `13,03`, `13-3`, `13/3`, `133`, `13 de marzo`, `13 marzo`, `13 mar`, `marzo 13`… (detalle en `servidor/clave.ts`) |
 | Lacre | `XIII` |
 | Frase de filtro | Incluida, pequeña, entre el sobre y la invitación |
 | Email ya registrado desde otro navegador | No se crea nada ni se muestra número: «Ese email ya está en la lista.» |
@@ -44,7 +44,7 @@ se borran las anteriores.
 | 01 Reinicio | Logo (botón del easter egg), consola letra a letra, barra a tirones hasta 87 % | `sections/Reinicio.tsx` |
 | 02 Cuenta atrás | `13 · 03` (Cormorant) + contador técnico (JetBrains Mono) | `sections/CuentaAtras.tsx`, `cuentaAtras.ts` |
 | 03 Sobre | Hilo con 5 puntadas → clave en el servidor → lacre en 3 trozos, solapa 3D, sube la tarjeta | `sections/Sobre.tsx`, `ui/Hilo.tsx`, `ui/Clave.tsx`, `ui/Lacre.tsx`, `ui/SobreCapas.tsx` |
-| 04 Invitación | La tarjeta sale del sobre (FLIP) y contiene el formulario | `ui/Invitacion.tsx`, `ui/FormularioInvitacion.tsx` |
+| 04 Invitación | La invitación (montada oculta en la misma celda que el sobre) releva a la tarjeta del sobre en el mismo cuadro y se despliega como un pergamino hasta el formulario, sin desmontar nada a la vista | `ui/Invitacion.tsx`, `ui/FormularioInvitacion.tsx` |
 | 05 Confirmación | El formulario se pliega, aparece el número y la barra pasa a 99 % | `ui/Invitacion.tsx`, `ui/BarraSistema.tsx`, `ui/Hud.tsx` |
 
 Todo el código de la landing está en `src/components/lista-de-espera-vao/`
@@ -73,7 +73,7 @@ desde su estado de origen.
 
 **No se reutilizó, a propósito:** el haz WebGL (`LaserFlow`, three.js, ~600 KB),
 Lenis (secuestra el scroll y competiría con el arrastre del hilo) y las rejillas
-WebGL. **Animación:** GSAP (ya en el proyecto) para la apertura y el FLIP;
+WebGL. **Animación:** GSAP (ya en el proyecto) para la apertura y el despliegue de la invitación;
 `requestAnimationFrame` propio para el hilo y la lluvia; CSS para el resto.
 
 ### Dependencias

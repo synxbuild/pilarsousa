@@ -278,6 +278,58 @@ html:has(.vao-scope) {
 .vao-barra--hud .vao-barra__cifra {
   font-size: 0.62rem;
 }
+/* La de la confirmación: dentro de la tarjeta, sobre "Ya estás dentro.". */
+.vao-barra--tarjeta {
+  width: min(17rem, 100%);
+  margin: 0 auto;
+}
+.vao-barra--tarjeta .vao-barra__cifra {
+  font-size: 0.8rem;
+}
+
+/* ── El salto al 99 % ──
+   Al llegar, un destello recorre el relleno y la cifra late una vez. Solo
+   opacidad y transform (lo compone la GPU), en las tres barras a la vez. */
+.vao-barra__relleno::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+  border-radius: inherit;
+  box-shadow: 0 0 16px 1px rgb(248 227 166 / 0.85);
+  opacity: 0;
+}
+.vao-barra[data-salto="true"] .vao-barra__relleno::before {
+  animation: vao-barra-salto 1.5s var(--vao-curva);
+}
+.vao-barra__cifra {
+  transform-origin: 100% 50%;
+}
+.vao-barra[data-salto="true"] .vao-barra__cifra {
+  animation: vao-cifra-salto 1.1s var(--vao-curva);
+}
+@keyframes vao-barra-salto {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vao-cifra-salto {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.22);
+    text-shadow: 0 0 12px rgb(248 227 166 / 0.85);
+  }
+  100% {
+    transform: none;
+  }
+}
 
 /* "SCROLL" + la línea que baja, al pie de la primera pantalla. Entra cuando la
    barra ya se detuvo en el 87 % (~3,4 s), para no competir con la apertura. */
@@ -553,6 +605,24 @@ html:has(.vao-scope) {
 .vao-sobre-seccion[data-fase="abriendo"] .vao-sobre-seccion__texto {
   opacity: 0.1;
   transition-duration: 0.6s;
+}
+/* …y vuelve en cuanto la invitación, al desplegarse, lo deja libre
+   (Invitacion.tsx marca ese momento con data-despejada). */
+.vao-sobre-seccion:has(.vao-invitacion[data-despejada]) .vao-sobre-seccion__texto {
+  opacity: 1;
+  transition-duration: 1.1s;
+}
+
+/* El sobre y la invitación en la MISMA celda: la invitación se monta (oculta)
+   al empezar la apertura, ya con su tamaño final, y la celda mide lo que el
+   mayor de los dos. Al desmontarse el sobre, la sección no cambia de alto: la
+   página no se acorta y el scroll no salta. */
+.vao-sobre-seccion__escenario {
+  display: grid;
+}
+.vao-sobre-seccion__escenario > * {
+  grid-area: 1 / 1;
+  align-self: start;
 }
 
 /* El escenario: sobre (arriba, 400×280) + zona del cabo (abajo). El ancho se
@@ -1071,8 +1141,18 @@ html:has(.vao-scope) {
   text-transform: uppercase;
   color: rgb(150 230 150 / 0.9);
 }
-.vao-clave__campo {
+/* El campo con su capa cifrada encima (CampoCifrado.tsx). La envoltura ocupa
+   el sitio que ocupaba el campo; el campo, todo su ancho. */
+.vao-clave__entrada {
+  position: relative;
+  display: block;
   flex: 1;
+  min-width: 0;
+  z-index: 0; /* el resplandor queda detrás del texto */
+}
+.vao-clave__campo {
+  display: block;
+  width: 100%;
   min-width: 0;
   padding: 0.6rem 0;
   border: 0;
@@ -1084,6 +1164,87 @@ html:has(.vao-scope) {
   font-size: 1rem;
   letter-spacing: 0.3em;
 }
+/* Con la capa funcionando, las letras del campo se vuelven invisibles (el
+   cursor y la selección no): las que se ven son las de la capa, en las mismas
+   posiciones. Sin capa (movimiento reducido, o si algo fallara) nada cambia. */
+.vao-clave__entrada[data-cifrado] .vao-clave__campo {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.vao-clave__capa {
+  display: none;
+}
+.vao-clave__entrada[data-cifrado] .vao-clave__capa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--vao-fuente-mono);
+  font-size: 1rem;
+  color: var(--vao-oro-claro);
+  white-space: pre;
+}
+.vao-clave__pista {
+  display: flex;
+  will-change: transform;
+}
+/* Cada carácter, una celda fija: el avance de la fuente (1ch) más el
+   espaciado del campo (0,3em). Así un símbolo o un kana más ancho nunca mueve
+   a los demás, y cada letra cae exactamente sobre la del campo. */
+.vao-clave__letra {
+  flex: none;
+  width: calc(1ch + 0.3em);
+  text-align: left;
+}
+.vao-clave__letra[data-estado="cifra"] {
+  color: var(--vao-oro);
+  text-shadow: 0 0 6px rgb(214 178 94 / 0.5);
+}
+/* La ráfaga de la activación, más tenue. */
+.vao-clave__letra[data-fantasma] {
+  color: rgb(214 178 94 / 0.55);
+}
+/* El parpadeo dorado al activarse: un resplandor detrás del texto (solo
+   opacidad, lo compone la GPU). */
+.vao-clave__entrada::after {
+  content: "";
+  position: absolute;
+  inset: 12% -0.5rem;
+  border-radius: 6px;
+  background: radial-gradient(closest-side, rgb(248 227 166 / 0.16), rgb(214 178 94 / 0.05) 60%, transparent);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.vao-clave__entrada[data-activando]::after {
+  animation: vao-clave-chispa 0.42s linear;
+}
+@keyframes vao-clave-chispa {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.3;
+  }
+  34% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  68% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .vao-clave__boton {
   display: grid;
   place-items: center;
@@ -1117,20 +1278,77 @@ html:has(.vao-scope) {
 
 /* ── 04 · La invitación ──────────────────────────────────────────────────── */
 
+/* La tarjeta en sí no pinta nada: su aspecto son capas que se pueden mover
+   por separado durante el despliegue (Invitacion.tsx). En reposo, el resultado
+   es el mismo que una sola caja con fondo y sombras.
+
+     sombra       la sombra grande de debajo (en el despliegue solo se escala)
+     papel        fondo, borde dorado y esquinas (en el despliegue crece de
+                  verdad, sin escalar: el borde y las esquinas siempre nítidos)
+       papel-sobre  el aspecto de la tarjeta del sobre, encima del papel: se ve
+                    solo en el relevo y se funde durante el despliegue
+     filete       el marco fino de dentro */
 .vao-invitacion {
   position: relative;
   width: min(100%, 33rem);
   margin: 0 auto;
   padding: clamp(1.9rem, 6.5vw, 3rem) clamp(1.25rem, 6vw, 2.75rem) clamp(1.6rem, 5vw, 2.5rem);
   border-radius: 14px;
+  scroll-margin-top: 4rem;
+}
+/* Montada pero esperando a que el sobre termine: ocupa su sitio (la celda ya
+   mide lo que medirá) sin verse ni recibir foco. */
+.vao-invitacion[data-etapa="espera"] {
+  visibility: hidden;
+}
+.vao-invitacion__sombra,
+.vao-invitacion__papel,
+.vao-invitacion__papel-sobre {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.vao-invitacion__sombra {
+  box-shadow: 0 40px 90px -20px rgb(0 0 0 / 0.75);
+  transform-origin: 0 0;
+}
+.vao-invitacion__papel {
   background:
     radial-gradient(120% 60% at 30% 0%, rgb(248 227 166 / 0.09), transparent 55%),
     linear-gradient(170deg, #134a31 0%, #0e3c26 40%, #0a2c1c 100%);
   box-shadow:
-    0 40px 90px -20px rgb(0 0 0 / 0.75),
     0 0 0 1px rgb(214 178 94 / 0.42),
     inset 0 0 0 1px rgb(248 227 166 / 0.05);
-  scroll-margin-top: 4rem;
+}
+/* El mismo fondo que .vao-tarjeta-sobre. Sus sombras (el borde de 0,45 y la
+   sombra hacia arriba) las pone el despliegue en el propio papel, en el mismo
+   orden que allí: el borde ENCIMA de la sombra. */
+.vao-invitacion__papel-sobre {
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgb(248 227 166 / 0.1), transparent 55%),
+    linear-gradient(170deg, #134a31 0%, #0e3c26 45%, #0a2c1c 100%);
+  opacity: 0;
+}
+/* Durante el despliegue —y solo entonces— lo que se mueve con transform u
+   opacidad va en capas propias de la GPU. El título no: se repinta en cada
+   cuadro (cambia su brillo) y así se ve nítido a cualquier tamaño. Tampoco
+   papel-sobre: en capa propia Chrome la redondea al píxel y tapaba el borde
+   dorado de abajo; el papel se repinta igualmente en cada cuadro. */
+.vao-invitacion[data-etapa="desplegando"] :is(
+    .vao-invitacion__sombra,
+    .vao-invitacion__filete,
+    .vao-invitacion__sello i,
+    .vao-invitacion__texto,
+    .vao-campo,
+    .vao-aceptar
+  ) {
+  will-change: transform, opacity;
+}
+/* El botón tiene su propia transición de transform (al pulsarlo): mientras lo
+   mueve el despliegue, no debe retrasar cada cuadro. */
+.vao-invitacion[data-etapa="desplegando"] .vao-aceptar {
+  transition: none;
 }
 /* Destello del borde al registrarse: la OPACIDAD de un halo encima, no un
    box-shadow animado (que repintaría la tarjeta entera en cada cuadro). */
@@ -1167,14 +1385,14 @@ html:has(.vao-scope) {
   letter-spacing: 0.55em;
   color: var(--vao-oro);
 }
-.vao-invitacion__sello::before,
-.vao-invitacion__sello::after {
-  content: "";
+/* Las dos rayas son elementos (no ::before/::after) para que el despliegue
+   pueda hacerlas crecer desde el «XIII». */
+.vao-invitacion__sello i {
   flex: 1;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgb(214 178 94 / 0.55));
 }
-.vao-invitacion__sello::after {
+.vao-invitacion__sello i:last-child {
   background: linear-gradient(90deg, rgb(214 178 94 / 0.55), transparent);
 }
 .vao-invitacion__titulo {
@@ -1411,6 +1629,9 @@ html:has(.vao-scope) {
 .vao-confirmacion {
   padding-top: 0.35rem;
   text-align: center;
+}
+.vao-confirmacion__progreso {
+  margin: 0 auto 1.4rem;
 }
 .vao-confirmacion__texto {
   margin: 0 auto;

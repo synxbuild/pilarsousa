@@ -1,7 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { INVITACION, SOBRE } from "@/components/lista-de-espera-vao/content";
 import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
@@ -22,14 +21,24 @@ import { useAparece, useMovimientoReducido } from "@/components/lista-de-espera-
    La invitación arrastra el formulario de teléfono (react-phone-number-input:
    banderas + metadatos, ~440 KB) y GSAP solo se usa en la apertura. Se piden
    en cuanto el hilo se suelta (fase "clave"), mientras la persona escribe la
-   clave, y están listos cuando el sobre se abre. */
-const Invitacion = dynamic(
-  () => import("@/components/lista-de-espera-vao/ui/Invitacion").then((m) => m.Invitacion),
-  { ssr: false },
-);
+   clave, y están listos cuando el sobre se abre.
+
+   Sin next/dynamic a propósito: un componente perezoso se SUSPENDE siempre la
+   primera vez que se pinta (aunque su código ya esté descargado) y React
+   retrasa ~300 ms la aparición de lo suspendido. Montado justo al terminar la
+   apertura, eso dejaba la sección vacía: la página se acortaba, el navegador
+   subía el scroll y volvía a verse la cuenta atrás. Aquí el componente se
+   guarda en cuanto llega y se pinta en el acto, sin Suspense. */
+type ComponenteInvitacion = typeof import("@/components/lista-de-espera-vao/ui/Invitacion").Invitacion;
+let invitacionCargada: ComponenteInvitacion | null = null;
+let cargandoInvitacion: Promise<ComponenteInvitacion> | null = null;
+const cargarInvitacion = () =>
+  (cargandoInvitacion ??= import("@/components/lista-de-espera-vao/ui/Invitacion").then(
+    (m) => (invitacionCargada = m.Invitacion),
+  ));
 const precargar = () => {
   void import("gsap");
-  void import("@/components/lista-de-espera-vao/ui/Invitacion");
+  void cargarInvitacion();
 };
 
 /*
@@ -39,10 +48,18 @@ const precargar = () => {
     2. clave       el hilo se ha soltado; el lacre aguanta con una grieta y la
                    consola pide la clave donde colgaba el cabo (Clave.tsx)
     3. abriendo    clave correcta: la coreografía de abajo
-    4. invitacion  la tarjeta se convierte en la invitación (Invitacion.tsx)
+    4. invitacion  la tarjeta se despliega y es la invitación (Invitacion.tsx)
 
-  La invitación no existe en el DOM hasta el paso 4: no hay forma de ver el
-  formulario sin pasar por el hilo y la clave desde la interfaz.
+  La invitación no existe en el DOM hasta la clave correcta: no hay forma de
+  ver el formulario sin pasar por el hilo y la clave desde la interfaz.
+
+  ── UNA SOLA ESCENA ──
+  El sobre y la invitación comparten la MISMA celda de rejilla
+  (.vao-sobre-seccion__escenario): la invitación se monta oculta e inerte al
+  empezar la apertura, ya con su tamaño final, así que la sección nunca cambia
+  de alto (ni se acorta la página ni salta el scroll). Cuando el sobre termina,
+  la invitación releva a su tarjeta en el mismo cuadro y se despliega; después
+  avisa (alRelevar) y el sobre, ya invisible, se desmonta.
 
   ── LA APERTURA (~2,7 s) ──
     0,00  el lacre tiembla bajo la tensión
@@ -53,7 +70,7 @@ const precargar = () => {
           migas de cera se dispersan y caen
     0,55  la sombra de la solapa se apaga y la solapa gira hacia atrás
     1,35  la tarjeta sube, con una leve inclinación que se endereza
-    2,20  el papel se retira y deja sola a la tarjeta → paso 4
+    2,20  el papel se retira y deja sola a la tarjeta → la invitación la releva
 
   ── RENDIMIENTO ──
   Todo lo que se mueve lo hace con transform y opacity (la GPU compone, nada se
@@ -79,9 +96,26 @@ export function Sobre() {
   const solapa = useRef<HTMLDivElement>(null);
   const tarjeta = useRef<HTMLDivElement>(null);
   const lacre = useRef<HTMLDivElement>(null);
-  const [desde, setDesde] = useState<DOMRect | null>(null);
+  /* La apertura terminó: la tarjeta del sobre flota sola y puede relevarse. */
+  const [sobreAbierto, setSobreAbierto] = useState(false);
 
   const alSoltarse = useCallback(() => despachar({ tipo: "hilo-suelto" }), [despachar]);
+  const alRelevar = useCallback(() => despachar({ tipo: "apertura-terminada" }), [despachar]);
+
+  /* La invitación se monta en cuanto la clave es correcta. Si su código aún no
+     ha llegado (clave escrita muy deprisa), se pide ahora y se monta al llegar:
+     la apertura dura ~2,7 s y la tarjeta espera fuera del sobre si hace falta. */
+  const conInvitacion = fase === "abriendo" || fase === "invitacion" || fase === "registrado";
+  const [, alCargarse] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (!conInvitacion || invitacionCargada) return;
+    let vivo = true;
+    void cargarInvitacion().then(() => vivo && alCargarse());
+    return () => {
+      vivo = false;
+    };
+  }, [conInvitacion]);
+  const Invitacion = conInvitacion ? invitacionCargada : null;
 
   /* La precarga se hace cuando la clave YA apareció (su entrada dura ~1 s) y
      el navegador está libre: interpretar ~440 KB de JavaScript a la vez que
@@ -105,10 +139,7 @@ export function Sobre() {
   /* La apertura. */
   useEffect(() => {
     if (fase !== "abriendo") return;
-    const terminar = () => {
-      setDesde(tarjeta.current?.getBoundingClientRect() ?? null);
-      despachar({ tipo: "apertura-terminada" });
-    };
+    const terminar = () => setSobreAbierto(true);
 
     if (reducido) {
       sonar("lacre");
@@ -237,12 +268,14 @@ export function Sobre() {
       });
     });
 
+    /* Al pasar a "invitacion" el sobre ya está desmontado: revertir aquí no
+       devuelve nada a la pantalla. */
     return () => {
       cancelado = true;
       cargaIntensa.salir();
       ctx?.revert();
     };
-  }, [fase, reducido, despachar, sonar]);
+  }, [fase, reducido, sonar]);
 
   const enEscena = fase === "sellado" || fase === "clave" || fase === "abriendo";
 
@@ -258,46 +291,48 @@ export function Sobre() {
         <span>{SOBRE.texto[0]}</span> <em className="vao-oro-texto">{SOBRE.texto[1]}</em>
       </h2>
 
-      {enEscena && (
-        <div ref={escena} className="vao-escena" data-fase={fase}>
-          <div className="vao-escena__luz" aria-hidden />
-          <div className="vao-sobre">
-            <SobreSuelo />
-            <SobreTrasera />
-            <div ref={tarjeta} className="vao-tarjeta-sobre" aria-hidden>
-              <span className="vao-tarjeta-sobre__sello vao-mono">XIII</span>
-              <span className="vao-tarjeta-sobre__titulo vao-oro-texto">
-                {INVITACION.titulo[0]}
-                <br />
-                {INVITACION.titulo[1]}
-              </span>
+      <div className="vao-sobre-seccion__escenario">
+        {enEscena && (
+          <div ref={escena} className="vao-escena" data-fase={fase}>
+            <div className="vao-escena__luz" aria-hidden />
+            <div className="vao-sobre">
+              <SobreSuelo />
+              <SobreTrasera />
+              <div ref={tarjeta} className="vao-tarjeta-sobre" aria-hidden>
+                <span className="vao-tarjeta-sobre__sello vao-mono">XIII</span>
+                <span className="vao-tarjeta-sobre__titulo vao-oro-texto">
+                  {INVITACION.titulo[0]}
+                  <br />
+                  {INVITACION.titulo[1]}
+                </span>
+              </div>
+              <SobreBolsillo />
+              <SobreSombraSolapa />
+              <SobreSolapa ref={solapa} />
             </div>
-            <SobreBolsillo />
-            <SobreSombraSolapa />
-            <SobreSolapa ref={solapa} />
+
+            {fase === "sellado" && <Hilo alSoltarse={alSoltarse} />}
+
+            <div ref={lacre} className="vao-lacre" style={{ left: pctX(NUDO.x), top: pctY(NUDO.y) }}>
+              <div className="vao-lacre__brillo" aria-hidden />
+              <div className="vao-lacre__cuerpo">
+                <LacreEntero />
+                <LacreTrozos />
+              </div>
+              <div className="vao-lacre__destello" aria-hidden />
+              <div className="vao-lacre__migas" aria-hidden>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </div>
+            </div>
+
+            {fase === "clave" && <Clave />}
           </div>
+        )}
 
-          {fase === "sellado" && <Hilo alSoltarse={alSoltarse} />}
-
-          <div ref={lacre} className="vao-lacre" style={{ left: pctX(NUDO.x), top: pctY(NUDO.y) }}>
-            <div className="vao-lacre__brillo" aria-hidden />
-            <div className="vao-lacre__cuerpo">
-              <LacreEntero />
-              <LacreTrozos />
-            </div>
-            <div className="vao-lacre__destello" aria-hidden />
-            <div className="vao-lacre__migas" aria-hidden>
-              {Array.from({ length: 14 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </div>
-          </div>
-
-          {fase === "clave" && <Clave />}
-        </div>
-      )}
-
-      {!enEscena && <Invitacion desde={desde} />}
+        {Invitacion && <Invitacion origen={tarjeta} arrancar={sobreAbierto} alRelevar={alRelevar} />}
+      </div>
     </section>
   );
 }

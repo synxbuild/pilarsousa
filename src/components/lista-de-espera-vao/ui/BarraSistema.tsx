@@ -16,7 +16,17 @@ import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks
 
   Se anima tocando el DOM por refs (transform y textContent), no con estado de
   React: así no hay un render por cuadro durante los segundos que dura.
+
+  ── EL SALTO AL 99 % SE TIENE QUE VER ──
+  Hay una tercera barra, dentro de la confirmación (variante "tarjeta"), justo
+  donde se está mirando al registrarse: "El 1 % restante…" solo se entiende si
+  se ve subir del 87 al 99. Las tres esperan un instante a que la confirmación
+  se despliegue, suben a la vez y, al llegar, destellan (data-salto).
 */
+
+/* Lo que se espera antes de subir: que la confirmación ya asome. */
+const RETRASO_SALTO = 450;
+const DURACION_SALTO = 1800;
 
 /* La carga del 0 al 87: rápida, se atasca, vuelve a avanzar, se atasca otra vez
    y llega al 87 sin terminar. [fracción del tiempo, porcentaje] */
@@ -45,7 +55,7 @@ type Props = {
   /** "carga": arranca en 0 y avanza cuando `arrancar` pasa a true. "fija": nace en 87. */
   modo: "carga" | "fija";
   arrancar?: boolean;
-  variante: "grande" | "hud";
+  variante: "grande" | "hud" | "tarjeta";
   className?: string;
 };
 
@@ -87,22 +97,39 @@ export function BarraSistema({ modo, arrancar = true, variante, className }: Pro
     if (progreso <= valor.current) return;
     if (modo === "carga" && valor.current < PROGRESO_INICIAL && !arrancar) return;
     const desde = valor.current;
-    raiz.current?.setAttribute("data-detenida", "false");
+    const llegar = () => {
+      raiz.current?.setAttribute("data-detenida", "true");
+      raiz.current?.setAttribute("data-salto", "true");
+    };
     if (reducido) {
       pintar(progreso);
-      raiz.current?.setAttribute("data-detenida", "true");
+      llegar();
       return;
     }
     let raf = 0;
-    const t0 = performance.now();
+    let t0 = 0;
+    let llegada = false;
     const paso = (t: number) => {
-      const f = Math.min(1, (t - t0) / 1800);
-      pintar(desde + (progreso - desde) * facil(f));
+      t0 ||= t;
+      const f = Math.min(1, (t - t0) / DURACION_SALTO);
+      const v = desde + (progreso - desde) * facil(f);
+      pintar(v);
+      /* El destello, cuando la cifra YA dice 99 (no al final de la curva,
+         que se arrastra medio segundo por debajo del último punto). */
+      if (!llegada && Math.round(v) >= progreso) {
+        llegada = true;
+        llegar();
+      }
       if (f < 1) raf = requestAnimationFrame(paso);
-      else raiz.current?.setAttribute("data-detenida", "true");
     };
-    raf = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(raf);
+    const espera = window.setTimeout(() => {
+      raiz.current?.setAttribute("data-detenida", "false");
+      raf = requestAnimationFrame(paso);
+    }, RETRASO_SALTO);
+    return () => {
+      window.clearTimeout(espera);
+      cancelAnimationFrame(raf);
+    };
   }, [progreso, modo, arrancar, reducido, pintar]);
 
   const inicial = modo === "fija" ? PROGRESO_INICIAL : 0;
