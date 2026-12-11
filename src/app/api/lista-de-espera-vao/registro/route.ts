@@ -6,6 +6,12 @@
   registro con vao_waitlist_register_v2. La base asigna el número al guardar
   cada registro, por orden de inscripción; el navegador no puede proponer uno.
 
+  Después de responder, si el registro es nuevo y es el de producción, lo manda
+  a GoHighLevel (lib/ghl.ts): contacto, etiqueta `lista-espera-vao` y una nota
+  con el número de invitación y la respuesta a «¿Por qué ahora?». Supabase es
+  la fuente de verdad: si GHL falla, el registro ya está guardado y el fallo
+  queda en el log de Vercel con el email, para reenviarlo.
+
   Respuestas:
     200 { ok: true, codigo }            registro nuevo guardado en la base
     409 { ok: false, motivo: "email" }  ese email ya está en la lista
@@ -13,7 +19,11 @@
     403 { ok: false, motivo: "bloqueado" }   no abrió el sobre
     429 / 500 / 503 { ok: false, motivo: "servidor" }
 */
+import { after } from "next/server";
+import { guardarContactoGhl, usaApiGhl } from "@/lib/ghl";
+import { LEAD_SOURCE } from "@/components/lista-de-espera-vao/config";
 import { baseVao } from "@/components/lista-de-espera-vao/servidor/base";
+import { entornoVao } from "@/components/lista-de-espera-vao/servidor/entorno";
 import {
   SIN_CACHE,
   dentroDelLimite,
@@ -69,6 +79,7 @@ export async function POST(peticion: Request) {
     const { estado, codigo } = await base.registrar(identidad.hash, datos);
     switch (estado) {
       case "created":
+        enviarAGhl(datos, codigo);
         return responder({ ok: true, codigo });
       case "email_taken":
         return responder({ ok: false, motivo: "email" }, 409);
@@ -81,4 +92,21 @@ export async function POST(peticion: Request) {
     console.error("[vao] registro:", error instanceof Error ? error.message : error);
     return responder({ ok: false, motivo: "servidor" }, 500);
   }
+}
+
+/* Solo el contador real va al CRM: local y previews escriben en 'test' y no
+   deben llenar la subcuenta de Pilar de pruebas. Corre después de responder,
+   así la persona no espera a GHL para ver su número. */
+function enviarAGhl(datos: DatosInvitacion, codigo: string | null) {
+  if (entornoVao() !== "production" || !usaApiGhl(LEAD_SOURCE)) return;
+  after(async () => {
+    const resultado = await guardarContactoGhl({
+      nombre: datos.nombre,
+      email: datos.email,
+      telefono: datos.whatsapp,
+      source: LEAD_SOURCE,
+      nota: `Lista de espera VAO${codigo ? ` · Invitación ${codigo}` : ""}\n\n¿Por qué ahora?\n${datos.porQueAhora}`,
+    });
+    if (!resultado.ok) console.error(`[vao] ghl: ${resultado.motivo} · ${datos.email}`);
+  });
 }

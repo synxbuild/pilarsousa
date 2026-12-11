@@ -5,6 +5,7 @@ import PhoneInput from "react-phone-number-input";
 import flags from "react-phone-number-input/flags";
 import es from "react-phone-number-input/locale/es";
 import "react-phone-number-input/style.css";
+import { LEAD_SOURCE } from "@/components/lista-de-espera-vao/config";
 import { INVITACION } from "@/components/lista-de-espera-vao/content";
 import { avisoPrivacidadVisible } from "@/lib/legal";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
@@ -102,6 +103,21 @@ export function FormularioInvitacion() {
         campos?: CampoInvitacion[];
       };
       if (r.ok && r.codigo) {
+        /* El mismo evento que las otras landings: GTM lo convierte en el
+           Lead de Meta (con los datos para la coincidencia avanzada). */
+        const [nombre = "", ...apellidos] = datos.nombre.trim().split(/\s+/);
+        window.dataLayer?.push({
+          event: "lead_registered",
+          lead_source: LEAD_SOURCE,
+          user_data: {
+            email_address: datos.email.trim().toLowerCase(),
+            phone_number: datos.whatsapp.replace(/[^\d+]/g, ""),
+            address: {
+              first_name: nombre.toLowerCase(),
+              ...(apellidos.length ? { last_name: apellidos.join(" ").toLowerCase() } : {}),
+            },
+          },
+        });
         sonar("exito");
         despachar({ tipo: "registrado", codigo: r.codigo });
         return;

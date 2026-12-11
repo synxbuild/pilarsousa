@@ -3,8 +3,9 @@
   GoHighLevel por API (v2) — guarda el contacto y le pone su etiqueta
   ═══════════════════════════════════════════════════════════════════════════
 
-  Para las landings que tienen su propia integración en GHL (hoy, /registro:
-  el Seminario de Neurometafísica). Las demás siguen por el webhook entrante
+  Para las landings que tienen su propia integración en GHL (/registro, el
+  Seminario de Neurometafísica, y la lista de espera VAO de la raíz de
+  lp.pilarsousa.es). Las demás siguen por el webhook entrante
   (GHL_WEBHOOK_URL), sin cambios.
 
   ── CREDENCIALES (sólo servidor) ──
@@ -50,6 +51,12 @@ const LANDINGS_POR_API: Record<string, { etiquetas: string[]; fuente: string }> 
     etiquetas: ["registro-neurometafisica"],
     fuente: "Landing /registro · Seminario de Neurometafísica",
   },
+  /* La lista de espera VAO no pasa por /api/register: la manda su propia ruta
+     (/api/lista-de-espera-vao/registro) después de guardarla en Supabase. */
+  "lista-de-espera-vao": {
+    etiquetas: ["lista-espera-vao"],
+    fuente: "Landing lp.pilarsousa.es · Lista de espera VAO",
+  },
 };
 
 export type ContactoGhl = {
@@ -57,6 +64,8 @@ export type ContactoGhl = {
   email: string;
   telefono: string;
   source: string;
+  /** Texto libre que se guarda como nota en la ficha (p. ej. "¿Por qué ahora?"). */
+  nota?: string;
 };
 
 export type ResultadoGhl = { ok: true; contactId: string } | { ok: false; motivo: string };
@@ -126,6 +135,23 @@ export async function guardarContactoGhl(contacto: ContactoGhl): Promise<Resulta
     if (!res.ok) return { ok: false, motivo: `ghl_api_tags_${res.status} (contacto ${contactId}): ${await detalle(res)}` };
   } catch (err) {
     return { ok: false, motivo: `ghl_api_tags_inalcanzable (contacto ${contactId}): ${String(err).slice(0, 200)}` };
+  }
+
+  /* La nota va después de la etiqueta y no tumba el resultado: el contacto ya
+     está guardado y etiquetado (el workflow sale igual). Si falla, se avisa en
+     el log para recuperarla desde el respaldo. */
+  if (contacto.nota) {
+    try {
+      const res = await fetch(`${API}/contacts/${encodeURIComponent(contactId)}/notes`, {
+        method: "POST",
+        headers: cabeceras(),
+        body: JSON.stringify({ body: contacto.nota }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) console.error(`[ghl] nota_${res.status} (contacto ${contactId}): ${await detalle(res)}`);
+    } catch (err) {
+      console.error(`[ghl] nota_inalcanzable (contacto ${contactId}): ${String(err).slice(0, 200)}`);
+    }
   }
 
   return { ok: true, contactId };
