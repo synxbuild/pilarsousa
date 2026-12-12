@@ -150,7 +150,13 @@ export function BarraSistema({ modo, arrancar = true, variante, className }: Pro
           ref={relleno}
           className="vao-barra__relleno"
           style={{ transform: `scaleX(${inicial / 100})` }}
-        />
+        >
+          {/* El destello que recorre el relleno: un hijo recortado (el halo del
+              relleno sale por fuera) que solo se traslada: lo compone la GPU. */}
+          <span className="vao-barra__brillo">
+            <i />
+          </span>
+        </span>
       </span>
       <span ref={cifra} className="vao-barra__cifra" aria-hidden>
         {`${inicial} %`}

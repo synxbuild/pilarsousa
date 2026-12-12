@@ -15,7 +15,8 @@ import {
   SobreTrasera,
 } from "@/components/lista-de-espera-vao/ui/SobreCapas";
 import { NUDO, pctX, pctY } from "@/components/lista-de-espera-vao/ui/geometria";
-import { useAparece, useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
+import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
+import { useRecorrido } from "@/components/lista-de-espera-vao/ui/Recorrido";
 
 /* ── CARGA BAJO DEMANDA ──
    La invitación arrastra el formulario de teléfono (react-phone-number-input:
@@ -89,10 +90,57 @@ const CAIDA = [
   { ex: -10, ey: -10, x: -52, y: 220, r: -40, rx: 25, ry: 20 },
 ];
 
+/* Polvo dorado que flota alrededor del sobre mientras espera (CSS puro: solo
+   transform y opacidad, 14 motas fijas). Posiciones deterministas: nada de
+   Math.random en el render, para que el servidor y el cliente coincidan.
+   [x %, y %, tamaño px, duración s, retraso s, deriva px, opacidad] */
+const MOTAS: readonly (readonly number[])[] = [
+  [8, 62, 3, 9, 0, 18, 0.7],
+  [18, 80, 2, 11, 2.2, -14, 0.5],
+  [27, 70, 4, 10, 4.1, 22, 0.6],
+  [36, 90, 2, 8, 1.1, -10, 0.5],
+  [46, 76, 3, 12, 5.3, 16, 0.55],
+  [55, 92, 2, 9, 3.2, -20, 0.45],
+  [64, 68, 4, 11, 0.7, 12, 0.65],
+  [73, 84, 2, 10, 6.4, -16, 0.5],
+  [82, 72, 3, 12, 2.9, 20, 0.6],
+  [91, 88, 2, 9, 4.8, -12, 0.45],
+  [14, 48, 2, 13, 7.1, 10, 0.4],
+  [88, 52, 3, 12, 1.6, -18, 0.5],
+  [50, 58, 2, 14, 8.2, 14, 0.4],
+  [34, 40, 2, 13, 3.7, -12, 0.35],
+];
+
+function Polvo() {
+  return (
+    <div className="vao-polvo" aria-hidden>
+      {MOTAS.map(([x, y, t, d, r, dx, a], i) => (
+        <i
+          key={i}
+          style={
+            {
+              left: `${x}%`,
+              top: `${y}%`,
+              width: t,
+              height: t,
+              animationDuration: `${d}s`,
+              animationDelay: `-${r}s`,
+              "--dx": `${dx}px`,
+              "--a": a,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Sobre() {
   const { fase, despachar, sonar } = useVao();
   const reducido = useMovimientoReducido();
-  const [refSeccion, visto] = useAparece<HTMLElement>();
+  /* El sobre está cerca en el recorrido (la escena 04 ya asoma): hora de
+     precargar. Antes era un IntersectionObserver sobre esta sección. */
+  const { sobreCerca: visto, fijarArriba } = useRecorrido();
   const escena = useRef<HTMLDivElement>(null);
   const solapa = useRef<HTMLDivElement>(null);
   const tarjeta = useRef<HTMLDivElement>(null);
@@ -102,8 +150,10 @@ export function Sobre() {
 
   const alSoltarse = useCallback(() => {
     void abrirSobre();
+    /* Antes de que el recorrido se pliegue: dónde está el sobre en pantalla. */
+    fijarArriba();
     despachar({ tipo: "hilo-suelto" });
-  }, [despachar]);
+  }, [despachar, fijarArriba]);
   const alRelevar = useCallback(() => despachar({ tipo: "apertura-terminada" }), [despachar]);
 
   /* La invitación se monta en cuanto el hilo se suelta. Si su código aún no
@@ -284,21 +334,12 @@ export function Sobre() {
   const enEscena = fase === "sellado" || fase === "abriendo";
 
   return (
-    <section
-      ref={refSeccion}
-      className="vao-momento vao-sobre-seccion"
-      data-visto={visto ? "true" : "false"}
-      data-fase={fase}
-      aria-labelledby="vao-sobre-texto"
-    >
-      <h2 id="vao-sobre-texto" className="vao-sobre-seccion__texto">
-        <span>{SOBRE.texto[0]}</span> <em className="vao-oro-texto">{SOBRE.texto[1]}</em>
-      </h2>
-
+    <div className="vao-sobre-seccion" data-fase={fase}>
       <div className="vao-sobre-seccion__escenario">
         {enEscena && (
           <div ref={escena} className="vao-escena" data-fase={fase}>
             <div className="vao-escena__luz" aria-hidden />
+            {fase === "sellado" && <Polvo />}
             <div className="vao-sobre">
               <SobreSuelo />
               <SobreTrasera />
@@ -342,6 +383,6 @@ export function Sobre() {
       <p className="vao-sobre-seccion__filtro" data-oculta={enEscena ? "false" : "true"}>
         {SOBRE.filtro}
       </p>
-    </section>
+    </div>
   );
 }
