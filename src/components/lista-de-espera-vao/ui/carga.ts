@@ -19,3 +19,10 @@ export const cargaIntensa = {
     return intensos > 0;
   },
 };
+
+/*
+  Ambiente de la escena. Cuando el sobre es lo único en pantalla (el clímax),
+  la lluvia baja a ~12 fps además de oscurecerse (CSS): el mundo se enfoca.
+  Lo escribe Recorrido.tsx; no cuenta como "carga intensa".
+*/
+export const ambiente = { lento: false };

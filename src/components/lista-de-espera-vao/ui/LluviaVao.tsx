@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
+import { ambiente, cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 
 /*
   Lluvia de código de fondo.
@@ -118,10 +118,14 @@ export function LluviaVao() {
           }
           ctx.fillText(azar(GLIFOS), i * celda + celda / 2, y * celda);
         }
+        /* Al salir por abajo, la columna renace arriba al cabo de unos cuadros.
+           (Antes, la línea siguiente pisaba este reinicio: cada columna caía UNA
+           vez y la lluvia se apagaba a los pocos segundos de cargar la página.) */
         if (y * celda > H && Math.random() > 0.975 - 0.02 * (1 - peso)) {
           gotas[i] = -Math.floor(Math.random() * 8);
+        } else {
+          gotas[i] = y + 1;
         }
-        gotas[i] = y + 1;
       }
     };
 
@@ -168,7 +172,7 @@ export function LluviaVao() {
       raf = requestAnimationFrame(bucle);
       /* Mientras se tira del hilo o se abre el sobre, la lluvia baja a ~8 fps:
          sigue viva, pero deja la CPU/GPU para lo que se está mirando. */
-      if (t - ultimo < (cargaIntensa.activa ? 125 : 1000 / FPS)) return;
+      if (t - ultimo < (cargaIntensa.activa ? 125 : ambiente.lento ? 83 : 1000 / FPS)) return;
       ultimo = t;
       cuadro();
     };
