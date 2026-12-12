@@ -25,4 +25,6 @@ export const cargaIntensa = {
   la lluvia baja a ~12 fps además de oscurecerse (CSS): el mundo se enfoca.
   Lo escribe Recorrido.tsx; no cuenta como "carga intensa".
 */
-export const ambiente = { lento: false };
+export const ambiente = { lento: false, oro: 0 };
+/* `oro` (0 o 1): la lluvia vira al dorado y vuelve al verde con suavidad
+   (LluviaVao interpola). Lo usa la ceremonia del sello (Invitacion.tsx). */

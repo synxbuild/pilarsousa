@@ -25,7 +25,7 @@ import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks
 */
 
 /* Lo que se espera antes de subir: que la confirmación ya asome. */
-const RETRASO_SALTO = 450;
+const RETRASO_SALTO = 950; // el sello se estampa a ~0,95 s (Invitacion.tsx): la barra sube a su compás
 const DURACION_SALTO = 1800;
 
 /* La carga del 0 al 87: rápida, se atasca, vuelve a avanzar, se atasca otra vez

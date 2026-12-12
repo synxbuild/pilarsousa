@@ -4,8 +4,9 @@ import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { CONFIRMACION, INVITACION } from "@/components/lista-de-espera-vao/content";
 import { BarraSistema } from "@/components/lista-de-espera-vao/ui/BarraSistema";
-import { cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
+import { ambiente, cargaIntensa } from "@/components/lista-de-espera-vao/ui/carga";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
+import { LacreEntero } from "@/components/lista-de-espera-vao/ui/Lacre";
 import { FormularioInvitacion } from "@/components/lista-de-espera-vao/ui/FormularioInvitacion";
 import { useMovimientoReducido } from "@/components/lista-de-espera-vao/ui/hooks";
 
@@ -70,37 +71,67 @@ type Props = {
   alRelevar: () => void;
 };
 
+/* El número de la invitación («VAO · 0347» → «Nº 0347»), que se "descifra" cifra
+   a cifra. Espera a que el sello se estampe (RETRASO_NUMERO) para empezar. */
+const RETRASO_NUMERO = 1000;
+
 function CodigoDescifrado({ codigo }: { codigo: string }) {
   const reducido = useMovimientoReducido();
   const [visibles, setVisibles] = useState(0);
   const [ruido, setRuido] = useState(0);
+  const numero = codigo.match(/\d+/)?.[0] ?? codigo;
 
   useEffect(() => {
     if (reducido) return;
     let i = 0;
-    const id = window.setInterval(() => {
-      i += 1;
-      setRuido(i);
-      if (i % 3 === 0) setVisibles((v) => v + 1);
-      if (i > codigo.length * 3 + 2) window.clearInterval(id);
-    }, 55);
-    return () => window.clearInterval(id);
-  }, [codigo, reducido]);
+    let id = 0;
+    const inicio = window.setTimeout(() => {
+      id = window.setInterval(() => {
+        i += 1;
+        setRuido(i);
+        if (i % 3 === 0) setVisibles((v) => v + 1);
+        if (i > numero.length * 3 + 2) window.clearInterval(id);
+      }, 55);
+    }, RETRASO_NUMERO);
+    return () => {
+      window.clearTimeout(inicio);
+      window.clearInterval(id);
+    };
+  }, [numero, reducido]);
 
-  const n = reducido ? codigo.length : visibles;
-  const texto = codigo
+  const n = reducido ? numero.length : visibles;
+  const texto = numero
     .split("")
     .map((c, i) => (i < n || !/\d/.test(c) ? c : CIFRAS[(ruido * 7 + i * 3) % 10]))
     .join("");
 
   return (
     <p className="vao-confirmacion__codigo">
-      <span className="sr-only">{codigo}</span>
+      <span className="sr-only">{`Nº ${numero}`}</span>
       <span aria-hidden className="vao-oro-texto">
-        {texto}
+        {`Nº ${texto}`}
       </span>
     </p>
   );
+}
+
+/* «ana maría» → «Ana» (solo la primera palabra; con guion, «Ana-Belén»). */
+function primerNombre(nombre: string): string {
+  const primero = nombre.trim().split(/\s+/)[0] ?? "";
+  return primero
+    .split("-")
+    .map((p) => (p ? p.charAt(0).toLocaleUpperCase("es") + p.slice(1).toLocaleLowerCase("es") : p))
+    .join("-");
+}
+
+/* Su respuesta, sin saltos de línea y recortada (en una palabra entera) para que
+   quepa como una carta corta. El CSS añade un tope de líneas por si acaso. */
+const MAX_ECO = 190;
+function eco(texto: string): string {
+  const limpio = texto.replace(/\s+/g, " ").trim();
+  if (limpio.length <= MAX_ECO) return limpio;
+  const corte = limpio.slice(0, MAX_ECO);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), MAX_ECO * 0.7))}…`;
 }
 
 const centro = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -121,7 +152,7 @@ const SOMBRAS_PAPEL =
   "0px 0px 0px 1px rgba(214, 178, 94, 0.42), inset 0px 0px 0px 1px rgba(248, 227, 166, 0.05), 0px -10px 30px 0px rgba(0, 0, 0, 0)";
 
 export function Invitacion({ origen, arrancar, alRelevar }: Props) {
-  const { fase, codigo } = useVao();
+  const { fase, codigo, nombre, porQueAhora } = useVao();
   const reducido = useMovimientoReducido();
   const [etapa, setEtapa] = useState<Etapa>("espera");
   const tarjeta = useRef<HTMLDivElement>(null);
@@ -448,6 +479,19 @@ export function Invitacion({ origen, arrancar, alRelevar }: Props) {
     if (etapa === "lista") titulo.current?.focus({ preventScroll: true });
   }, [etapa]);
 
+  /* La ceremonia del sello. La lluvia vira al dorado cuando se estampa y
+     vuelve al verde (LluviaVao interpola). Con movimiento reducido, no vira. */
+  useEffect(() => {
+    if (!registrado || reducido) return;
+    const subir = window.setTimeout(() => (ambiente.oro = 1), 950);
+    const bajar = window.setTimeout(() => (ambiente.oro = 0), 3400);
+    return () => {
+      window.clearTimeout(subir);
+      window.clearTimeout(bajar);
+      ambiente.oro = 0;
+    };
+  }, [registrado, reducido]);
+
   /* Confirmación: foco al título y la tarjeta a la vista. */
   useEffect(() => {
     if (!registrado) return;
@@ -477,11 +521,17 @@ export function Invitacion({ origen, arrancar, alRelevar }: Props) {
           <span>XIII</span>
           <i />
         </p>
-        <h2 ref={titulo} tabIndex={-1} className="vao-invitacion__titulo">
-          <span className="vao-oro-texto">{INVITACION.titulo[0]}</span>{" "}
-          <span className="vao-oro-texto">{INVITACION.titulo[1]}</span>
-        </h2>
-        <p className="vao-invitacion__texto">{INVITACION.texto}</p>
+        {/* Al registrarse, «Estás invitada…» y su texto se pliegan: la
+            confirmación es lo único que queda. */}
+        <div className="vao-cabecera" aria-hidden={registrado || undefined}>
+          <div className="vao-cabecera__dentro">
+            <h2 ref={titulo} tabIndex={-1} className="vao-invitacion__titulo">
+              <span className="vao-oro-texto">{INVITACION.titulo[0]}</span>{" "}
+              <span className="vao-oro-texto">{INVITACION.titulo[1]}</span>
+            </h2>
+            <p className="vao-invitacion__texto">{INVITACION.texto}</p>
+          </div>
+        </div>
 
         <div className="vao-pliegue" data-abierto={registrado ? "false" : "true"} inert={registrado}>
           <div className="vao-pliegue__dentro">
@@ -492,16 +542,43 @@ export function Invitacion({ origen, arrancar, alRelevar }: Props) {
         <div className="vao-pliegue" data-abierto={registrado ? "true" : "false"} inert={!registrado}>
           <div className="vao-pliegue__dentro">
             <div className="vao-confirmacion">
+              {/* El sello: cera dorada que se estampa sobre la tarjeta, con su
+                  número debajo. Solo existe una vez registrado (así sus
+                  definiciones SVG no chocan con las del sobre). */}
+              {registrado && (
+                <div className="vao-confirmacion__sello" aria-hidden>
+                  <span className="vao-confirmacion__resplandor" />
+                  <LacreEntero />
+                </div>
+              )}
+              {codigo && <CodigoDescifrado key={codigo} codigo={codigo} />}
               {/* El salto al 99 %, donde se está mirando (decorativa: la
                   barra grande ya está en el árbol de accesibilidad). */}
               <div className="vao-confirmacion__progreso" aria-hidden>
                 <BarraSistema modo="fija" variante="tarjeta" />
               </div>
               <p ref={tituloConfirmacion} tabIndex={-1} className="vao-confirmacion__texto">
-                <span className="vao-confirmacion__dentro">{CONFIRMACION.texto[0]}</span>{" "}
+                <span className="vao-confirmacion__dentro">
+                  {nombre.trim()
+                    ? `${primerNombre(nombre)}, ${CONFIRMACION.texto[0].charAt(0).toLocaleLowerCase("es")}${CONFIRMACION.texto[0].slice(1)}`
+                    : CONFIRMACION.texto[0]}
+                </span>{" "}
                 {CONFIRMACION.texto[1]}
               </p>
-              {codigo && <CodigoDescifrado key={codigo} codigo={codigo} />}
+              {/* Lo que escribió, devuelto como una carta. React lo escapa. */}
+              {porQueAhora.trim() && (
+                <blockquote className="vao-confirmacion__eco">
+                  <span className="vao-confirmacion__eco-etiqueta vao-mono">Escribiste:</span>
+                  <p>{`«${eco(porQueAhora)}»`}</p>
+                </blockquote>
+              )}
+              {/* La firma se escribe sola (revelado de izquierda a derecha).
+                  Siempre en el DOM: así la tipografía ya está cargada cuando
+                  empieza a dibujarse. */}
+              <div className="vao-confirmacion__firma">
+                <span className="vao-confirmacion__regla" aria-hidden />
+                <span className="vao-confirmacion__trazo vao-oro-texto">Pilar Sousa</span>
+              </div>
             </div>
           </div>
         </div>

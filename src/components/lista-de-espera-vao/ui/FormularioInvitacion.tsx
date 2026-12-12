@@ -127,7 +127,7 @@ export function FormularioInvitacion() {
         // Sierra: recuerda a la persona para atribuirle sus clics posteriores.
         recordarPersona(datos.email);
         sonar("exito");
-        despachar({ tipo: "registrado", codigo: r.codigo });
+        despachar({ tipo: "registrado", codigo: r.codigo, nombre: datos.nombre, porQueAhora: datos.porQueAhora });
         return;
       }
       if (r.motivo === "email") {

@@ -37,12 +37,15 @@ import { crearContexto, tocar, type TipoSonido } from "@/components/lista-de-esp
 
 export type FaseVao = "sellado" | "abriendo" | "invitacion" | "registrado";
 
-type Estado = { fase: FaseVao; codigo: string | null };
+/* nombre y porQueAhora solo viven aquí, en el navegador, para la confirmación
+   (saludo y eco de su respuesta). No se envían a ningún sitio: el servidor ya
+   los recibió por el formulario. */
+type Estado = { fase: FaseVao; codigo: string | null; nombre: string; porQueAhora: string };
 
 type Accion =
   | { tipo: "hilo-suelto" }
   | { tipo: "apertura-terminada" }
-  | { tipo: "registrado"; codigo: string };
+  | { tipo: "registrado"; codigo: string; nombre: string; porQueAhora: string };
 
 function reductor(estado: Estado, accion: Accion): Estado {
   switch (accion.tipo) {
@@ -52,7 +55,7 @@ function reductor(estado: Estado, accion: Accion): Estado {
       return estado.fase === "abriendo" ? { ...estado, fase: "invitacion" } : estado;
     case "registrado":
       return estado.fase === "invitacion"
-        ? { fase: "registrado", codigo: accion.codigo }
+        ? { fase: "registrado", codigo: accion.codigo, nombre: accion.nombre, porQueAhora: accion.porQueAhora }
         : estado;
   }
 }
@@ -60,6 +63,8 @@ function reductor(estado: Estado, accion: Accion): Estado {
 type Contexto = {
   fase: FaseVao;
   codigo: string | null;
+  nombre: string;
+  porQueAhora: string;
   progreso: number;
   despachar: (accion: Accion) => void;
   sonidoActivo: boolean;
@@ -105,7 +110,7 @@ function registrarLlegada() {
 }
 
 export function EstadoVao({ children }: { children: React.ReactNode }) {
-  const [estado, despachar] = useReducer(reductor, { fase: "sellado", codigo: null });
+  const [estado, despachar] = useReducer(reductor, { fase: "sellado", codigo: null, nombre: "", porQueAhora: "" });
   const [sonidoActivo, setSonidoActivo] = useState(false);
   const audio = useRef<AudioContext | null>(null);
 
@@ -160,6 +165,8 @@ export function EstadoVao({ children }: { children: React.ReactNode }) {
     () => ({
       fase: estado.fase,
       codigo: estado.codigo,
+      nombre: estado.nombre,
+      porQueAhora: estado.porQueAhora,
       progreso: estado.fase === "registrado" ? PROGRESO_FINAL : PROGRESO_INICIAL,
       despachar,
       sonidoActivo,

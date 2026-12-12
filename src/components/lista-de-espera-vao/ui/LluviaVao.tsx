@@ -35,6 +35,8 @@ const GLIFOS = (KATAKANA + "0123456789").split("");
 
 const VERDE = "150, 230, 150"; // #96E696
 const ORO_SUELTO = "168, 130, 47"; // #A8822F
+const ORO_LLUVIA = [248, 227, 166]; // #F8E3A6: a donde vira la lluvia en la ceremonia
+const VERDE_RGB = [150, 230, 150];
 
 const FPS = 24;
 
@@ -94,7 +96,15 @@ export function LluviaVao() {
 
     const fuente = (px: number, peso = 400) => `${peso} ${px}px ${mono}`;
 
+    /* 0 = verde, 1 = dorado. Sigue a ambiente.oro con una inercia de ~1 s. */
+    let tono = 0;
     const cuadro = () => {
+      tono += (ambiente.oro - tono) * 0.09;
+      if (Math.abs(ambiente.oro - tono) < 0.01) tono = ambiente.oro;
+      const verde =
+        tono === 0
+          ? VERDE
+          : VERDE_RGB.map((v, k) => Math.round(v + (ORO_LLUVIA[k] - v) * tono)).join(", ");
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,0.11)";
       ctx.fillRect(0, 0, W, H);
@@ -110,11 +120,11 @@ export function LluviaVao() {
            igual, pero deja un rastro mucho más ralo. */
         if (y >= 0 && Math.random() < 0.3 + 0.7 * peso) {
           const cabeza = Math.random() > 0.9;
-          const alfa = (cabeza ? 0.22 : 0.08) + (cabeza ? 0.62 : 0.5) * peso;
+          const alfa = Math.min(1, ((cabeza ? 0.22 : 0.08) + (cabeza ? 0.62 : 0.5) * peso) * (1 + 0.6 * tono));
           if (Math.random() < 0.0035 * peso) {
             ctx.fillStyle = `rgba(${ORO_SUELTO}, ${0.55 * peso})`;
           } else {
-            ctx.fillStyle = `rgba(${VERDE}, ${alfa})`;
+            ctx.fillStyle = `rgba(${verde}, ${alfa})`;
           }
           ctx.fillText(azar(GLIFOS), i * celda + celda / 2, y * celda);
         }
