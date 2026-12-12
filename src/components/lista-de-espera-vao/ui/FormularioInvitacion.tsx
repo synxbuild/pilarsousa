@@ -10,6 +10,7 @@ import { INVITACION } from "@/components/lista-de-espera-vao/content";
 import { avisoPrivacidadVisible } from "@/lib/legal";
 import { useVao } from "@/components/lista-de-espera-vao/ui/EstadoVao";
 import { abrirSobre } from "@/components/lista-de-espera-vao/ui/apertura";
+import { leerAtribucion, recordarPersona } from "@/components/sierra-tracking";
 import {
   CAMPOS,
   LIMITES,
@@ -94,7 +95,12 @@ export function FormularioInvitacion() {
       const res = await fetch("/api/lista-de-espera-vao/registro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...datos, web: trampa.current?.value ?? "" }),
+        body: JSON.stringify({
+          ...datos,
+          web: trampa.current?.value ?? "",
+          // Ruta y UTM para el panel de Sierra: no van a GHL ni a la base.
+          ...leerAtribucion(),
+        }),
       });
       const r = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -118,6 +124,8 @@ export function FormularioInvitacion() {
             },
           },
         });
+        // Sierra: recuerda a la persona para atribuirle sus clics posteriores.
+        recordarPersona(datos.email);
         sonar("exito");
         despachar({ tipo: "registrado", codigo: r.codigo });
         return;

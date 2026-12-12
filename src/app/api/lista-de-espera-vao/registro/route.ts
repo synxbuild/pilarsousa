@@ -19,8 +19,11 @@
     403 { ok: false, motivo: "bloqueado" }   no abrió el sobre
     429 / 500 / 503 { ok: false, motivo: "servidor" }
 */
+import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { guardarContactoGhl, usaApiGhl } from "@/lib/ghl";
+import { registrarLead, type Atribucion } from "@/lib/sierra";
+import { atribucionDeJson } from "@/lib/sierra-atribucion";
 import { LEAD_SOURCE } from "@/components/lista-de-espera-vao/config";
 import { baseVao } from "@/components/lista-de-espera-vao/servidor/base";
 import { entornoVao } from "@/components/lista-de-espera-vao/servidor/entorno";
@@ -80,6 +83,7 @@ export async function POST(peticion: Request) {
     switch (estado) {
       case "created":
         enviarAGhl(datos, codigo);
+        enviarASierra(datos, atribucionDeJson(cuerpo));
         return responder({ ok: true, codigo });
       case "email_taken":
         return responder({ ok: false, motivo: "email" }, 409);
@@ -109,4 +113,27 @@ function enviarAGhl(datos: DatosInvitacion, codigo: string | null) {
     });
     if (!resultado.ok) console.error(`[vao] ghl: ${resultado.motivo} · ${datos.email}`);
   });
+}
+
+/* El lead al panel de Sierra, con la ruta y los UTM que manda el navegador
+   (leerAtribucion). Mismo criterio que GHL: solo producción, para que local y
+   previews no inflen los registros del lanzamiento, y después de responder.
+   registrarLead nunca lanza y corta a los 4 s. El id sale del email —único en
+   la lista— con forma de UUID, para que un reintento no cuente dos veces. */
+function idSierra(email: string): string {
+  const h = createHash("sha256").update(`vao:${email.toLowerCase()}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+function enviarASierra(datos: DatosInvitacion, atribucion: Atribucion) {
+  if (entornoVao() !== "production") return;
+  after(() =>
+    registrarLead({
+      id: idSierra(datos.email),
+      email: datos.email,
+      name: datos.nombre,
+      phone: datos.whatsapp,
+      ...atribucion,
+    }),
+  );
 }
